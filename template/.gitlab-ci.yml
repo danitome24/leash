@@ -1,0 +1,10 @@
+# Only if the project lives on GitLab (if it's on GitHub, delete this file).
+check:
+  image: ubuntu:24.04   # replace with your stack's image (node:22, python:3.12...)
+  # before_script:
+  #   - npm ci
+  script:
+    - bash scripts/check.sh
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
