@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs the agent workflow into an existing project.
+# Installs Leash into an existing project.
 # Usage: ./install.sh /path/to/project
 # Never overwrites anything: if a file already exists, it's left as is and reported.
 set -euo pipefail
@@ -26,7 +26,7 @@ done < <(find "$src" -type f -print0)
 chmod +x "$dest/scripts/"*.sh "$dest/.claude/hooks/"*.sh 2>/dev/null || true
 
 # .gitignore: append the block only if it's not already there.
-if ! grep -q -- "--- Agent workflow ---" "$dest/.gitignore" 2>/dev/null; then
+if ! grep -q -- "--- Leash ---" "$dest/.gitignore" 2>/dev/null; then
   { echo; cat "$src/.gitignore.agent"; } >> "$dest/.gitignore"
   echo "  + .gitignore (block appended)"
 fi
