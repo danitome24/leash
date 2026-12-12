@@ -117,3 +117,7 @@ git -C ~/.leash pull
 
 The installer only adds files that are missing. Files you already customized are listed but
 never touched, so you can compare them with `~/.leash/template/` and merge what you want.
+
+## License
+
+[MIT](LICENSE)
