@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leash docs: install and set up guardrails for AI coding agents</title>
+<meta name="description" content="How to install Leash for Claude Code, Codex or GitHub Copilot, and how its Stop gate, review by risk, skills and docs keep AI coding agents honest.">
+<link rel="canonical" href="https://danitome24.github.io/leash/docs.html">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0e0f12">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Leash">
+<meta property="og:url" content="https://danitome24.github.io/leash/docs.html">
+<meta property="og:title" content="Leash docs: install and set up guardrails for AI coding agents">
+<meta property="og:description" content="Install Leash for Claude Code, Codex or GitHub Copilot, and learn how the Stop gate, review by risk and skills work.">
+<meta property="og:image" content="https://danitome24.github.io/leash/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Leash docs: install and set up guardrails for AI coding agents">
+<meta name="twitter:description" content="Install Leash for Claude Code, Codex or GitHub Copilot, and learn how the Stop gate, review by risk and skills work.">
+<meta name="twitter:image" content="https://danitome24.github.io/leash/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Leash docs: install and set up guardrails for AI coding agents",
+  "description": "How to install Leash for Claude Code, Codex or GitHub Copilot, and how its Stop gate, review by risk, skills and docs keep AI coding agents honest.",
+  "url": "https://danitome24.github.io/leash/docs.html",
+  "image": "https://danitome24.github.io/leash/og.png",
+  "inLanguage": "en",
+  "about": { "@type": "SoftwareApplication", "name": "Leash", "url": "https://danitome24.github.io/leash/" },
+  "author": { "@type": "Person", "name": "danitome24", "url": "https://github.com/danitome24" }
+}
+</script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="./">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#16181d"/><path d="M8 22c0-7 4-12 10-12a5 5 0 0 1 0 10h-4" fill="none" stroke="#c8f169" stroke-width="3" stroke-linecap="round"/></svg>
+      Leash
+    </a>
+    <ul>
+      <li><a href="docs.html" aria-current="page">Docs</a></li>
+    </ul>
+    <a class="gh" href="https://github.com/danitome24/leash">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      GitHub
+    </a>
+  </div>
+</nav>
+
+<div class="wrap docs-layout">
+  <aside class="toc">
+    <div class="kicker">Docs</div>
+    <a href="#install">Install</a>
+    <a href="#working">Working on an issue</a>
+    <a href="#stop-gate">The Stop gate</a>
+    <a href="#review">Review by risk</a>
+    <a href="#skills">Skills</a>
+    <a href="#installed">What gets installed</a>
+    <a href="#rules">The rules</a>
+    <a href="#adopt">Adopt it gradually</a>
+  </aside>
+
+  <main class="doc">
+    <h1>Leash docs</h1>
+    <p class="sub">Everything beyond the landing page: how to install it, how each piece works, and how to grow into it.</p>
+
+    <section id="install">
+      <h2>Install</h2>
+      <p>From your project's folder (new or existing), pick your agents:</p>
+      <pre class="block">curl -fsSL https://raw.githubusercontent.com/danitome24/leash/main/install.sh \
+  | bash -s -- --agent claude</pre>
+      <div class="defs">
+        <div><b><code>--agent</code></b><span><code>claude</code>, <code>codex</code>, <code>copilot</code>, or several of them: <code>--agent claude,codex</code>.</span></div>
+        <div><b><code>--ci</code></b><span><code>github</code>, <code>gitlab</code> or <code>none</code>. Detected from your git remote by default.</span></div>
+        <div><b><code>--dir</code></b><span>Project to install into. Defaults to the current folder.</span></div>
+      </div>
+      <p>The installer <b>never overwrites anything</b>. If a file already exists it leaves it alone and tells you. If your agent's config file already exists (<code>.claude/settings.json</code>, <code>.codex/hooks.json</code>, <code>.codex/config.toml</code>), Leash's version is written next to it as <code>*.leash.*</code> for you (or your agent) to merge. <b>The Stop gate isn't active until you do.</b></p>
+
+      <h3>Make it yours (about 10 minutes)</h3>
+      <ol>
+        <li><b>Tell it how to verify your project.</b> Put your test, typecheck and lint commands in <code>scripts/check.sh</code> and your formatter in <code>scripts/format.sh</code>. Examples for Node, Python and Go are already there.</li>
+        <li><b>Describe your project.</b> Fill in <code>AGENTS.md</code>: what the project is, the repo map, the commands. Already have one? Ask the agent to convert it.</li>
+        <li><b>Sign in to the GitHub CLI</b> with <code>gh auth login</code>. The <code>pr</code> and <code>review</code> skills use it.</li>
+        <li><b>Codex only:</b> open Codex in the project, trust it, and approve the Leash hooks with <code>/hooks</code>. Codex ignores <code>.codex/</code> until you do.</li>
+      </ol>
+      <p><b>Requirements:</b> <code>bash</code>, <code>git</code>, <code>curl</code> and <code>gh</code>. Claude Code v2.1.83+ (for auto mode). Leash doesn't update itself: once installed, every file is yours.</p>
+    </section>
+
+    <section id="working">
+      <h2>Working on an issue</h2>
+      <ol>
+        <li><b>Write an issue.</b> What, why and acceptance criteria.</li>
+        <li><b>Start a session for it</b>, ideally in its own worktree so several issues can run in parallel. With Claude Code: <code>claude --worktree 42-login-oauth</code>. With other agents: <code>git worktree add ../myproject-42 -b 42-login-oauth</code> and start it there. Then: <em>"work on #42"</em>.</li>
+        <li><b>Approve the plan.</b> Start in plan mode (Claude Code does by default; in Codex and Copilot use <code>/plan</code>). The agent reads the issue and the docs and proposes a plan with a risk level. If the work is too big for one session, it proposes how to split the issue.</li>
+        <li><b>Let it run</b>, behind the <a href="#stop-gate">Stop gate</a>.</li>
+        <li><b>Review by risk.</b> Read the tests first.</li>
+        <li><b>Ship it with the <code>pr</code> skill.</b> It checks the Definition of Done, suggests a title and body, and opens the PR with <code>Closes #42</code>. A human always merges.</li>
+      </ol>
+    </section>
+
+    <section id="stop-gate">
+      <h2>The Stop gate</h2>
+      <p>"Done" means your checks pass. Leash wires <code>scripts/check.sh</code> into the agent's Stop hook.</p>
+      <ul class="points">
+        <li><span class="n">1</span><span><b>The agent tries to stop.</b> Changed files get formatted and <code>scripts/check.sh</code> runs.</span></li>
+        <li><span class="n">2</span><span><b>It fails?</b> The agent gets the output and can't stop. It keeps fixing.</span></li>
+        <li><span class="n">3</span><span><b>Three failed attempts</b> and it hands control back to you instead of looping forever.</span></li>
+        <li><span class="n">4</span><span><b>Dangerous commands stay blocked</b> the whole time.</span></li>
+      </ul>
+      <div class="term" aria-label="Example session: the Stop gate blocks the agent until checks pass">
+        <div class="term-bar"><i></i><i></i><i></i><span>~/myproject · 42-login-oauth</span></div>
+        <div class="term-body" id="term"></div>
+      </div>
+      <button class="replay" id="replay">↻ replay</button>
+    </section>
+
+    <section id="review">
+      <h2>Review by risk</h2>
+      <p>The plan sets the risk level. The risk level sets the review.</p>
+      <div class="risk" style="margin-top:20px">
+        <div class="risk-row"><span class="badge b-low">LOW</span><span class="ex">Config, copy, local refactors covered by tests</span><span class="rv">Green CI and a quick look at the diff</span></div>
+        <div class="risk-row"><span class="badge b-med">MEDIUM</span><span class="ex">Business logic, internal APIs</span><span class="rv"><code>review</code>, then read the diff and the tests</span></div>
+        <div class="risk-row"><span class="badge b-high">HIGH</span><span class="ex">Auth, payments, data, migrations, public APIs</span><span class="rv"><code>review</code> (ideally another model too), a full human review and a security pass</span></div>
+      </div>
+    </section>
+
+    <section id="skills">
+      <h2>Skills</h2>
+      <p>Call them as <code>/review</code> in Claude Code and Copilot, or <code>$review</code> in Codex.</p>
+      <div class="defs">
+        <div><b><code>review</code></b><span>A reviewer subagent with a clean context reviews the branch against its issue. You see its report, plus the agent's opinion on each finding.</span></div>
+        <div><b><code>pr</code></b><span>Checks the Definition of Done, proposes the PR, then commits, pushes and opens it. Only runs when you ask for it.</span></div>
+        <div><b><code>docs-sync</code></b><span>Finds docs that no longer match the code. Run it weekly or before a release.</span></div>
+      </div>
+    </section>
+
+    <section id="installed">
+      <h2>What gets installed</h2>
+      <p>A shared core that every agent uses:</p>
+      <div class="defs">
+        <div><b>Instructions</b><span><code>AGENTS.md</code> and <code>docs/</code></span></div>
+        <div><b>Verification</b><span><code>scripts/check.sh</code>, <code>scripts/format.sh</code> and a CI workflow</span></div>
+        <div><b>Stop gate</b><span><code>.leash/hooks/verify.sh</code></span></div>
+        <div><b>Skills</b><span><code>.agents/skills/</code></span></div>
+        <div><b>Reviewer</b><span><code>.agents/agents/reviewer.md</code></span></div>
+      </div>
+      <h3>Plus a thin adapter per agent</h3>
+      <div class="per-agent">
+        <div class="adapter"><h4>Claude Code</h4>
+          <ul><li><code>CLAUDE.md</code> → <code>@AGENTS.md</code></li><li><code>.claude/settings.json</code>: gate and <code>permissions.deny</code></li><li><code>.claude/skills/</code>: one symlink per skill</li><li><code>.claude/agents/reviewer.md</code></li></ul>
+        </div>
+        <div class="adapter"><h4>Codex</h4>
+          <ul><li>reads <code>AGENTS.md</code> and <code>.agents/skills/</code></li><li><code>.codex/hooks.json</code> and <code>config.toml</code></li><li><code>.codex/rules/leash.rules</code></li><li><code>.codex/agents/reviewer.toml</code></li></ul>
+        </div>
+        <div class="adapter"><h4>GitHub Copilot</h4>
+          <ul><li>reads <code>AGENTS.md</code> and <code>.agents/skills/</code></li><li><code>.github/hooks/leash.json</code></li><li><code>.leash/hooks/guard.sh</code></li><li><code>.github/agents/reviewer.agent.md</code></li></ul>
+        </div>
+      </div>
+      <p>The per-agent reviewer files are generated from <code>.agents/agents/reviewer.md</code> at install time. If you change the source later, copy the change over (or delete them and run the installer again).</p>
+    </section>
+
+    <section id="rules">
+      <h2>The rules</h2>
+      <ul class="rules" style="margin-top:20px">
+        <li><b>AGENTS.md is an index, not an encyclopedia.</b><span>Under 100 lines. Anything longer than 2-3 lines goes in <code>docs/</code> and gets linked.</span></li>
+        <li><b>Gates over instructions.</b><span>If a machine can check it, automate it.</span></li>
+        <li><b>Correct the same thing twice? Automate it.</b><span>If you can't, add one line to "Lessons learned" in <code>AGENTS.md</code>.</span></li>
+        <li><b>One issue = one session = one PR.</b><span>No task files, no plan files, no agent memory between sessions.</span></li>
+        <li><b>The reviewer is not the author.</b><span>Clean context, and for critical code a different tool or model.</span></li>
+        <li><b>Add pieces only for real pain.</b><span>No extra hooks or docs "just in case".</span></li>
+      </ul>
+    </section>
+
+    <section id="adopt">
+      <h2>Adopt it gradually</h2>
+      <p>You don't need everything on day one. Start with the core; add the rest when the pain shows up.</p>
+      <div class="ladder" style="margin-top:20px">
+        <div class="rung core"><span><b><code>AGENTS.md</code>, <code>scripts/check.sh</code>, the Stop gate and CI.</b> <span>This is the core.</span></span></div>
+        <div class="rung"><span><b>Formatter and blocked commands</b> <span>once fixing formatting or approving commands gets annoying.</span></span></div>
+        <div class="rung"><span><b><code>pr</code></b> <span>once writing PR descriptions gets tedious.</span></span></div>
+        <div class="rung"><span><b><code>review</code></b> <span>once review becomes your bottleneck.</span></span></div>
+        <div class="rung"><span><b><code>docs-sync</code></b> <span>once <code>docs/</code> starts growing.</span></span></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Leash · MIT licensed</span>
+    <span><a href="./">Home</a> · <a href="https://github.com/danitome24/leash">GitHub</a></span>
+  </div>
+</footer>
+
+<script>
+  const lines = [
+    ['<span class="c-acc">●</span> Implemented OAuth callback and session refresh.', 500],
+    ['<span class="c-acc">●</span> All done! The login flow is ready.', 700],
+    ['', 200],
+    ['<span class="c-amb">⏵ Stop hook</span> <span class="c-dim">.leash/hooks/verify.sh</span>', 500],
+    ['<span class="c-dim">  format  </span>3 files formatted', 400],
+    ['<span class="c-dim">  check   </span>scripts/check.sh', 600],
+    ['<span class="c-red">  ✗ tests  </span>auth/refresh.test.ts › expired token', 300],
+    ['<span class="c-red">           </span><span class="c-mut">expected 401, received 500</span>', 300],
+    ['<span class="c-red">  ✗ blocked:</span> checks failing (attempt 1/3)', 800],
+    ['', 200],
+    ['<span class="c-acc">●</span> The refresh path throws on expired tokens. Fixing.', 700],
+    ['<span class="c-dim">  edit    </span>src/auth/refresh.ts', 600],
+    ['', 200],
+    ['<span class="c-amb">⏵ Stop hook</span> <span class="c-dim">.leash/hooks/verify.sh</span>', 500],
+    ['<span class="c-green">  ✓ lint · typecheck · tests</span> <span class="c-dim">(148 passed)</span>', 700],
+    ['<span class="c-green">  ✓ done.</span> Ready for review.', 0],
+  ];
+  const term = document.getElementById("term");
+  let timers = [];
+  function play() {
+    timers.forEach(clearTimeout); timers = [];
+    term.innerHTML = lines.map(([html]) => `<div class="ln">${html || "&nbsp;"}</div>`).join("");
+    const els = [...term.children];
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { els.forEach(e => e.classList.add("on")); return; }
+    let t = 300;
+    els.forEach((el, i) => { timers.push(setTimeout(() => el.classList.add("on"), t)); t += lines[i][1]; });
+  }
+  document.getElementById("replay").addEventListener("click", play);
+  new IntersectionObserver((entries, obs) => {
+    if (entries[0].isIntersecting) { play(); obs.disconnect(); }
+  }, { threshold: 0.35 }).observe(term);
+</script>
+</body>
+</html>
