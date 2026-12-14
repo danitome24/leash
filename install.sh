@@ -1,47 +1,225 @@
 #!/usr/bin/env bash
-# Installs Leash into an existing project.
-# Usage: ./install.sh /path/to/project
-# Never overwrites anything: if a file already exists, it's left as is and reported.
+# Installs Leash into a project, for Claude Code, Codex and/or GitHub Copilot.
+#
+#   curl -fsSL https://raw.githubusercontent.com/danitome24/leash/main/install.sh | bash -s -- --agent claude
+#
+# Options:
+#   --agent claude,codex,copilot   Agents to install for (required, comma-separated).
+#   --ci github|gitlab|none        CI to add. Default: detected from the git remote (github if unknown).
+#   --dir PATH                     Project to install into. Default: current directory.
+#
+# Never overwrites anything. If a file already exists it's left as is and reported. If an
+# agent's config file already exists, Leash's version is written next to it as *.leash.* so
+# you can merge it.
 set -euo pipefail
 
-src="$(cd "$(dirname "$0")/template" && pwd)"
-dest="${1:?Usage: ./install.sh /path/to/project}"
-[ -d "$dest" ] || { echo "Not found: $dest" >&2; exit 1; }
+REPO="${LEASH_REPO:-danitome24/leash}"
+agents=""
+ci=""
+dest="."
+
+usage() { sed -n '2,14p' "${BASH_SOURCE[0]:-/dev/null}" 2>/dev/null | sed 's/^# \{0,1\}//'; }
+die() { echo "leash: $*" >&2; exit 1; }
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --agent|--agents) agents="${2:-}"; shift 2 ;;
+    --ci) ci="${2:-}"; shift 2 ;;
+    --dir) dest="${2:-}"; shift 2 ;;
+    -h|--help) usage; exit 0 ;;
+    *) die "unknown option: $1 (see --help)" ;;
+  esac
+done
+
+[ -n "$agents" ] || die "missing --agent (claude, codex, copilot; comma-separated)"
+for a in ${agents//,/ }; do
+  case "$a" in claude|codex|copilot) ;; *) die "unknown agent: $a (claude, codex, copilot)" ;; esac
+done
+has_agent() { [[ ",$agents," == *",$1,"* ]]; }
+
+[ -d "$dest" ] || die "not found: $dest"
 dest="$(cd "$dest" && pwd)"
 
+# --- Source: this checkout, or main downloaded to a temp dir ------------------------------
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]:-.}")" 2>/dev/null && pwd || true)"
+if [ -n "$script_dir" ] && [ -f "$script_dir/template/AGENTS.md" ] && [ -d "$script_dir/.agents/skills" ]; then
+  src="$script_dir"
+else
+  command -v curl >/dev/null || die "curl is required"
+  command -v tar >/dev/null || die "tar is required"
+  tmp="$(mktemp -d)"
+  trap 'rm -rf "$tmp"' EXIT
+  curl -fsSL "https://github.com/$REPO/archive/refs/heads/main.tar.gz" | tar -xz -C "$tmp" --strip-components=1 \
+    || die "could not download $REPO"
+  [ -f "$tmp/template/AGENTS.md" ] && [ -d "$tmp/.agents/skills" ] \
+    || die "unexpected layout in $REPO"
+  src="$tmp"
+fi
+
+echo "Installing Leash into $dest (agents: $agents)"
+echo
+
+added=()
 skipped=()
-while IFS= read -r -d '' file; do
-  rel="${file#"$src"/}"
-  [ "$rel" = ".gitignore.agent" ] && continue
-  target="$dest/$rel"
-  if [ -e "$target" ]; then
+to_merge=()
+
+# Copy one file to dest/rel unless something is already there.
+put() {
+  local from="$1" rel="$2" target="$dest/$2"
+  if [ -e "$target" ] || [ -L "$target" ]; then
     skipped+=("$rel")
   else
     mkdir -p "$(dirname "$target")"
-    cp "$file" "$target"
-    echo "  + $rel"
+    cp "$from" "$target"
+    added+=("$rel")
   fi
-done < <(find "$src" -type f -print0)
+}
 
-chmod +x "$dest/scripts/"*.sh "$dest/.claude/hooks/"*.sh 2>/dev/null || true
+# Write generated content (stdin) to dest/rel unless something is already there.
+put_content() {
+  local rel="$1" target="$dest/$1"
+  if [ -e "$target" ] || [ -L "$target" ]; then
+    skipped+=("$rel"); cat >/dev/null
+  else
+    mkdir -p "$(dirname "$target")"
+    cat > "$target"
+    added+=("$rel")
+  fi
+}
 
-# .gitignore: append the block only if it's not already there.
-if ! grep -q -- "--- Leash ---" "$dest/.gitignore" 2>/dev/null; then
-  { echo; cat "$src/.gitignore.agent"; } >> "$dest/.gitignore"
-  echo "  + .gitignore (block appended)"
+# Agent config that the project may already have: if it exists, write Leash's version next
+# to it (settings.json → settings.leash.json) for the user to merge.
+put_config() {
+  local from="$1" rel="$2"
+  if [ -e "$dest/$rel" ] && cmp -s "$from" "$dest/$rel"; then
+    skipped+=("$rel")
+  elif [ -e "$dest/$rel" ]; then
+    local leash_rel="${rel%.*}.leash.${rel##*.}"
+    put "$from" "$leash_rel"
+    to_merge+=("$leash_rel → $rel")
+  else
+    put "$from" "$rel"
+  fi
+}
+
+# Copy a whole folder of the source into dest, file by file.
+put_tree() {
+  local from_dir="$1" to_dir="$2" file
+  while IFS= read -r -d '' file; do
+    put "$file" "$to_dir/${file#"$from_dir"/}"
+  done < <(find "$from_dir" -type f -print0 | sort -z)
+}
+
+# --- Reviewer: one source, one file per agent ---------------------------------------------
+reviewer_src="$src/.agents/agents/reviewer.md"
+reviewer_field() { sed -n "2,/^---\$/s/^$1:[[:space:]]*//p" "$reviewer_src" | head -n 1; }
+reviewer_body() { awk 'n >= 2 { print } /^---$/ { n++ }' "$reviewer_src"; }
+generated_note="<!-- Generated by Leash from .agents/agents/reviewer.md. -->"
+
+reviewer_markdown() {  # $1 = tools line
+  printf -- '---\nname: %s\ndescription: %s\ntools: %s\n---\n%s\n' \
+    "$(reviewer_field name)" "$(reviewer_field description)" "$1" "$generated_note"
+  reviewer_body
+}
+
+reviewer_toml() {
+  local desc
+  desc="$(reviewer_field description | sed 's/\\/\\\\/g; s/"/\\"/g')"
+  printf '# Generated by Leash from .agents/agents/reviewer.md.\n'
+  printf 'name = "%s"\ndescription = "%s"\n' "$(reviewer_field name)" "$desc"
+  printf "developer_instructions = '''\n"
+  reviewer_body
+  printf "'''\n"
+}
+
+# --- Common: project files, skills, reviewer source, hooks --------------------------------
+while IFS= read -r -d '' file; do
+  rel="${file#"$src/template/"}"
+  case "$rel" in ci/*) continue ;; esac
+  put "$file" "$rel"
+done < <(find "$src/template" -type f -print0 | sort -z)
+
+if [ -z "$ci" ]; then
+  remote="$(git -C "$dest" remote get-url origin 2>/dev/null || true)"
+  case "$remote" in *gitlab*) ci="gitlab" ;; *) ci="github" ;; esac
 fi
+case "$ci" in
+  github) put "$src/template/ci/github/check.yml" ".github/workflows/check.yml" ;;
+  gitlab) put "$src/template/ci/gitlab/.gitlab-ci.yml" ".gitlab-ci.yml" ;;
+  none) ;;
+  *) die "unknown --ci: $ci (github, gitlab, none)" ;;
+esac
+
+put_tree "$src/.agents/skills" ".agents/skills"
+put "$reviewer_src" ".agents/agents/reviewer.md"
+put_tree "$src/.leash/hooks" ".leash/hooks"
+
+# --- Claude Code --------------------------------------------------------------------------
+if has_agent claude; then
+  put "$src/adapters/claude/CLAUDE.md" "CLAUDE.md"
+  put_config "$src/adapters/claude/settings.json" ".claude/settings.json"
+  reviewer_markdown "Read, Grep, Glob, Bash" | put_content ".claude/agents/reviewer.md"
+
+  # Claude Code reads skills from .claude/skills/: one symlink per skill.
+  for skill in "$src/.agents/skills"/*/; do
+    name="$(basename "$skill")"
+    rel=".claude/skills/$name"
+    if [ -e "$dest/$rel" ] || [ -L "$dest/$rel" ]; then
+      skipped+=("$rel")
+    else
+      mkdir -p "$dest/.claude/skills"
+      ln -s "../../.agents/skills/$name" "$dest/$rel"
+      added+=("$rel → .agents/skills/$name")
+    fi
+  done
+
+  if ! grep -q -- "--- Leash ---" "$dest/.gitignore" 2>/dev/null; then
+    { [ -s "$dest/.gitignore" ] && echo; cat "$src/adapters/claude/gitignore"; } >> "$dest/.gitignore"
+    added+=(".gitignore (block appended)")
+  fi
+fi
+
+# --- GitHub Copilot -----------------------------------------------------------------------
+if has_agent copilot; then
+  put "$src/adapters/copilot/hooks/leash.json" ".github/hooks/leash.json"
+  reviewer_markdown "['read', 'search', 'execute']" | put_content ".github/agents/reviewer.agent.md"
+fi
+
+# --- Codex --------------------------------------------------------------------------------
+if has_agent codex; then
+  put_config "$src/adapters/codex/hooks.json" ".codex/hooks.json"
+  put_config "$src/adapters/codex/config.toml" ".codex/config.toml"
+  put "$src/adapters/codex/rules/leash.rules" ".codex/rules/leash.rules"
+  reviewer_toml | put_content ".codex/agents/reviewer.toml"
+fi
+
+chmod +x "$dest/scripts/"*.sh "$dest/.leash/hooks/"*.sh 2>/dev/null || true
+
+# --- Report -------------------------------------------------------------------------------
+if [ ${#added[@]} -gt 0 ]; then printf '  + %s\n' "${added[@]}"; fi
 
 if [ ${#skipped[@]} -gt 0 ]; then
   echo
-  echo "Already existed (left untouched, merge by hand if needed):"
+  echo "Already existed (left untouched):"
   printf '  = %s\n' "${skipped[@]}"
 fi
 
-cat <<'EOF'
+if [ ${#to_merge[@]} -gt 0 ]; then
+  echo
+  echo "⚠️  These config files already existed. Leash's version was written next to them."
+  echo "   The Stop gate is NOT active until you merge them:"
+  printf '     %s\n' "${to_merge[@]}"
+  echo "   You can ask your agent: \"Merge each *.leash.* file listed above into the file it"
+  echo "   points to, keeping my existing settings, then delete the *.leash.* file.\""
+fi
 
-Next steps:
-  1. Fill in scripts/check.sh and scripts/format.sh with your stack's commands.
-  2. Adapt AGENTS.md (or ask the agent to convert your existing AGENTS.md to this format).
-  3. Delete .github/workflows/check.yml or .gitlab-ci.yml depending on where the repo lives.
-  4. Authenticate the GitHub CLI (gh auth login): /pr and /review use it.
-EOF
+echo
+echo "Next steps:"
+echo "  1. Put your test, typecheck and lint commands in scripts/check.sh, and your formatter"
+echo "     in scripts/format.sh."
+echo "  2. Fill in AGENTS.md (or ask the agent to convert your existing one to this format)."
+echo "  3. Sign in to the GitHub CLI (gh auth login): the pr and review skills use it."
+if has_agent codex; then
+  echo "  4. Codex ignores .codex/ until you trust the project: open codex in it, trust it, and"
+  echo "     approve the Leash hooks with /hooks."
+fi

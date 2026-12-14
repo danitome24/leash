@@ -13,24 +13,17 @@
     ],
     "deny": [
       "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
       "Bash(rm -rf:*)",
       "Read(./.env)",
       "Read(./.env.*)"
     ]
   },
   "hooks": {
-    "PostToolUse": [
-      {
-        "matcher": "Edit|Write|MultiEdit",
-        "hooks": [
-          { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/format.sh" }
-        ]
-      }
-    ],
     "Stop": [
       {
         "hooks": [
-          { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/verify.sh", "timeout": 600 }
+          { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR\"/.leash/hooks/verify.sh", "timeout": 600 }
         ]
       }
     ]
