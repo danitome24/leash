@@ -146,6 +146,7 @@ You don't need everything on day one:
 adapters/     per-agent config: claude/, copilot/, codex/
 template/     project files copied once: AGENTS.md, scripts/, docs/, ci/
 install.sh    the installer
+site/         the landing page (deployed to GitHub Pages)
 tests/        bash tests/install.test.sh
 ```
 
