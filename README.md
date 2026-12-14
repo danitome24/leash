@@ -55,9 +55,11 @@ Issue  →  Plan  →  Implement  →  Review  →  PR  →  You merge
 2. **Start a session for it**, ideally in its own worktree so several issues can run in
    parallel:
    ```bash
-   git worktree add ../myproject-42 -b 42-login-oauth
+   claude --worktree 42-login-oauth
    ```
-   Then tell the agent: *"work on #42"*.
+   Claude Code creates the worktree and starts the session inside it. Then tell the agent:
+   *"work on #42"*. Using another agent? Create the worktree yourself with
+   `git worktree add ../myproject-42 -b 42-login-oauth` and start it there.
 3. **Approve the plan.** Sessions start in plan mode, so the agent can't edit anything yet.
    It reads the issue and the docs and proposes a plan with a **risk level**. If the work is
    too big for one session, it proposes how to split the issue.
