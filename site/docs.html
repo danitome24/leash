@@ -3,10 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Docs · Leash</title>
-<meta name="description" content="Install Leash and learn how the Stop gate, review by risk, skills and docs fit together.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2316181d'/><path d='M8 22c0-7 4-12 10-12a5 5 0 0 1 0 10h-4' fill='none' stroke='%23c8f169' stroke-width='3' stroke-linecap='round'/></svg>">
+<title>Leash docs: install and set up guardrails for AI coding agents</title>
+<meta name="description" content="How to install Leash for Claude Code, Codex or GitHub Copilot, and how its Stop gate, review by risk, skills and docs keep AI coding agents honest.">
+<link rel="canonical" href="https://danitome24.github.io/leash/docs.html">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0e0f12">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Leash">
+<meta property="og:url" content="https://danitome24.github.io/leash/docs.html">
+<meta property="og:title" content="Leash docs: install and set up guardrails for AI coding agents">
+<meta property="og:description" content="Install Leash for Claude Code, Codex or GitHub Copilot, and learn how the Stop gate, review by risk and skills work.">
+<meta property="og:image" content="https://danitome24.github.io/leash/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Leash docs: install and set up guardrails for AI coding agents">
+<meta name="twitter:description" content="Install Leash for Claude Code, Codex or GitHub Copilot, and learn how the Stop gate, review by risk and skills work.">
+<meta name="twitter:image" content="https://danitome24.github.io/leash/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Leash docs: install and set up guardrails for AI coding agents",
+  "description": "How to install Leash for Claude Code, Codex or GitHub Copilot, and how its Stop gate, review by risk, skills and docs keep AI coding agents honest.",
+  "url": "https://danitome24.github.io/leash/docs.html",
+  "image": "https://danitome24.github.io/leash/og.png",
+  "inLanguage": "en",
+  "about": { "@type": "SoftwareApplication", "name": "Leash", "url": "https://danitome24.github.io/leash/" },
+  "author": { "@type": "Person", "name": "danitome24", "url": "https://github.com/danitome24" }
+}
+</script>
 </head>
 <body>
 
@@ -51,8 +80,7 @@
       <div class="defs">
         <div><b><code>--agent</code></b><span><code>claude</code>, <code>codex</code>, <code>copilot</code>, or several of them: <code>--agent claude,codex</code>.</span></div>
         <div><b><code>--ci</code></b><span><code>github</code>, <code>gitlab</code> or <code>none</code>. Detected from your git remote by default.</span></div>
-        <div><b><code>--dir</code></b><span>Install into another folder.</span></div>
-        <div><b><code>--version</code></b><span>Pin a release tag (<code>vX.Y.Z</code>).</span></div>
+        <div><b><code>--dir</code></b><span>Project to install into. Defaults to the current folder.</span></div>
       </div>
       <p>The installer <b>never overwrites anything</b>. If a file already exists it leaves it alone and tells you. If your agent's config file already exists (<code>.claude/settings.json</code>, <code>.codex/hooks.json</code>, <code>.codex/config.toml</code>), Leash's version is written next to it as <code>*.leash.*</code> for you (or your agent) to merge. <b>The Stop gate isn't active until you do.</b></p>
 

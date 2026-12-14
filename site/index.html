@@ -3,13 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Leash: put your coding agent on a leash</title>
-<meta name="description" content="A drop-in workflow for Claude Code, Codex and GitHub Copilot. Let the agent run on its own, and let your project's checks decide when the work is done.">
-<meta property="og:title" content="Leash: put your coding agent on a leash">
-<meta property="og:description" content="Let your agent run on its own. Let your project's checks decide when the work is done.">
+<title>Leash: guardrails for AI coding agents (Claude Code, Codex, Copilot)</title>
+<meta name="description" content="Leash is an open-source workflow for Claude Code, Codex and GitHub Copilot. Let the AI coding agent run on its own; your tests, typecheck and lint decide when the work is done.">
+<link rel="canonical" href="https://danitome24.github.io/leash/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0e0f12">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2316181d'/><path d='M8 22c0-7 4-12 10-12a5 5 0 0 1 0 10h-4' fill='none' stroke='%23c8f169' stroke-width='3' stroke-linecap='round'/></svg>">
+<meta property="og:site_name" content="Leash">
+<meta property="og:url" content="https://danitome24.github.io/leash/">
+<meta property="og:title" content="Leash: put your coding agent on a leash">
+<meta property="og:description" content="Guardrails for Claude Code, Codex and GitHub Copilot. Let the agent run on its own; your project's checks decide when the work is done.">
+<meta property="og:image" content="https://danitome24.github.io/leash/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Leash: put your coding agent on a leash">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Leash: put your coding agent on a leash">
+<meta name="twitter:description" content="Guardrails for Claude Code, Codex and GitHub Copilot. Let the agent run on its own; your project's checks decide when the work is done.">
+<meta name="twitter:image" content="https://danitome24.github.io/leash/og.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Leash",
+  "description": "An open-source workflow that puts AI coding agents (Claude Code, Codex, GitHub Copilot) behind automated gates: the agent can't finish while tests, typecheck or lint fail.",
+  "url": "https://danitome24.github.io/leash/",
+  "image": "https://danitome24.github.io/leash/og.png",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "macOS, Linux",
+  "license": "https://opensource.org/licenses/MIT",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "codeRepository": "https://github.com/danitome24/leash",
+  "author": { "@type": "Person", "name": "danitome24", "url": "https://github.com/danitome24" }
+}
+</script>
 </head>
 <body>
 
@@ -31,7 +62,7 @@
 
 <header class="hero">
   <div class="wrap">
-    <div class="eyebrow">for Claude Code · Codex · GitHub Copilot</div>
+    <p class="eyebrow">Guardrails for Claude Code · Codex · GitHub Copilot</p>
     <h1>Put your coding agent <em>on a leash.</em></h1>
     <p class="lede">Let it run on its own, and let your project's checks decide when the work is done. The agent can't call a task finished while your tests, typecheck or lint are failing.</p>
 
@@ -90,12 +121,12 @@
     <h2>From issue to merged PR.</h2>
     <p class="sub">Start each issue in its own worktree, so several can run in parallel. With Claude Code: <code>claude --worktree 42-login-oauth</code>, then <em>"work on #42"</em>.</p>
     <div class="flow">
-      <div class="step"><div class="who you">you</div><h4>Issue</h4><p>What, why and acceptance criteria.</p></div>
-      <div class="step"><div class="who bot">agent</div><h4>Plan</h4><p>In plan mode, with a risk level. Splits work that's too big.</p></div>
-      <div class="step"><div class="who bot">agent</div><h4>Implement</h4><p>Runs on its own, behind the Stop gate.</p></div>
-      <div class="step"><div class="who you">you + reviewer</div><h4>Review</h4><p>As deep as the risk demands. Read the tests first.</p></div>
-      <div class="step"><div class="who bot">agent</div><h4>PR</h4><p>The <code>pr</code> skill checks the Definition of Done and opens it.</p></div>
-      <div class="step"><div class="who you">you</div><h4>Merge</h4><p>A human always merges.</p></div>
+      <div class="step"><div class="who you">you</div><h3>Issue</h3><p>What, why and acceptance criteria.</p></div>
+      <div class="step"><div class="who bot">agent</div><h3>Plan</h3><p>In plan mode, with a risk level. Splits work that's too big.</p></div>
+      <div class="step"><div class="who bot">agent</div><h3>Implement</h3><p>Runs on its own, behind the Stop gate.</p></div>
+      <div class="step"><div class="who you">you + reviewer</div><h3>Review</h3><p>As deep as the risk demands. Read the tests first.</p></div>
+      <div class="step"><div class="who bot">agent</div><h3>PR</h3><p>The <code>pr</code> skill checks the Definition of Done and opens it.</p></div>
+      <div class="step"><div class="who you">you</div><h3>Merge</h3><p>A human always merges.</p></div>
     </div>
     <div class="legend"><span class="l-you">you decide</span><span class="l-agent">the agent works</span></div>
   </div>

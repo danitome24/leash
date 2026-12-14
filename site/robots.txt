@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://danitome24.github.io/leash/sitemap.xml
