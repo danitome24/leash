@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Formats a single file. Used by the PostToolUse hook after every agent edit.
+# Formats a single file. Used by the Stop hook (.leash/hooks/verify.sh) on every changed file.
 # Usage: scripts/format.sh <file-path>
 # Must never break the flow: if there's no formatter for that file type, it does nothing.
 set -uo pipefail

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "hooks": {
+    "agentStop": [
+      { "type": "command", "bash": "bash .leash/hooks/verify.sh", "timeoutSec": 600 }
+    ],
+    "preToolUse": [
+      { "type": "command", "bash": "bash .leash/hooks/guard.sh" }
+    ]
+  }
+}

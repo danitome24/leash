@@ -1,0 +1,5 @@
+# Leash: commands the agent can never run (same list as Claude's permissions.deny).
+prefix_rule(pattern = ["git", "push", "--force"], decision = "forbidden", justification = "No force pushes.")
+prefix_rule(pattern = ["git", "push", "-f"], decision = "forbidden", justification = "No force pushes.")
+prefix_rule(pattern = ["rm", "-rf"], decision = "forbidden", justification = "No recursive force deletes.")
+prefix_rule(pattern = ["cat", ".env"], decision = "forbidden", justification = "Don't read secrets.")

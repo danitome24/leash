@@ -1,11 +1,10 @@
 ---
-description: Find outdated documentation in docs/ and AGENTS.md by comparing it with the code
-argument-hint: "[optional folder or specific doc]"
-allowed-tools: Bash(git log:*), Bash(git diff:*)
+name: docs-sync
+description: Find outdated documentation in docs/ and AGENTS.md by comparing it with the code. Use when the user asks to check or sync the docs, weekly or before a release.
 ---
 
-Review the project documentation (`docs/` and `AGENTS.md`; or only `$ARGUMENTS` if given)
-and compare it with the current code.
+Review the project documentation (`docs/` and `AGENTS.md`, or only the folder or doc the user
+names) and compare it with the current code.
 
 Look for:
 - Specs describing behavior different from what's implemented.
@@ -21,4 +20,4 @@ doc was last updated.
 
 For each mismatch give: document · what it says · what the code actually does · proposal.
 Say whether the doc or the code is the one that's wrong (it may be a bug). Do NOT edit
-anything until I confirm.
+anything until the user confirms.

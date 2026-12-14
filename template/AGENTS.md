@@ -38,7 +38,7 @@ This file is an INDEX, not an encyclopedia. Target: < 100 lines.
 3. If the plan doesn't fit in one session, don't start: propose how to split the issue.
 4. Implement in small steps, verifying each one.
 5. If a decision contradicts docs/ or isn't covered by them, stop and ask.
-6. Finish with `/pr`.
+6. Finish with the `pr` skill.
 
 ## Definition of Done
 A task is NOT done until:

@@ -3,10 +3,10 @@
 **Put your coding agent on a leash.** Let it run on its own, and let your project's checks
 decide when the work is done.
 
-Leash is a drop-in workflow for [Claude Code](https://claude.com/claude-code) (and any agent
-that reads `AGENTS.md`, like Codex). You decide what to build and you review it; the agent
-plans, writes the code and opens the PR. In between, automated gates keep it honest: the
-agent can't call a task done while your tests, typecheck or lint are failing.
+Leash is a drop-in workflow for **Claude Code, Codex and GitHub Copilot**. You decide what to
+build and you review it; the agent plans, writes the code and opens the PR. In between,
+automated gates keep it honest: the agent can't call a task done while your tests, typecheck or
+lint are failing.
 
 > Spend your effort on the agent's environment and on review, not on babysitting the chat.
 
@@ -24,13 +24,20 @@ agent can't call a task done while your tests, typecheck or lint are failing.
 
 ## Quick start
 
+From your project's folder (new or existing), pick your agents:
+
 ```bash
-git clone https://github.com/danitome24/leash.git ~/.leash
-~/.leash/install.sh /path/to/your/project
+curl -fsSL https://raw.githubusercontent.com/danitome24/leash/main/install.sh | bash -s -- --agent claude
 ```
 
+`--agent` takes `claude`, `codex`, `copilot` or several of them (`--agent claude,codex`).
+Other options: `--ci github|gitlab|none` (detected from your git remote by default) and
+`--dir PATH`. It always installs the latest Leash from `main`.
+
 The installer never overwrites anything. If a file already exists, it leaves it alone and
-tells you, so you can merge it by hand.
+tells you. If your agent's config file already exists (`.claude/settings.json`,
+`.codex/hooks.json`, `.codex/config.toml`), Leash's version is written next to it as
+`*.leash.*` and you merge it, or ask your agent to. **The Stop gate isn't active until you do.**
 
 Then make it yours (about 10 minutes):
 
@@ -39,52 +46,73 @@ Then make it yours (about 10 minutes):
    and Go are already in there.
 2. **Describe your project.** Fill in `AGENTS.md`: what the project is, the repo map, the
    commands. Already have one? Ask the agent to convert it to this format.
-3. **Keep the CI you use.** GitHub Actions and GitLab CI are both included; delete the other.
-4. **Sign in to the GitHub CLI** (`gh auth login`). `/pr` and `/review` use it.
+3. **Sign in to the GitHub CLI** (`gh auth login`). The `pr` and `review` skills use it.
+4. **Codex only:** open Codex in the project, trust it, and approve the Leash hooks with
+   `/hooks`. Codex ignores `.codex/` until you do.
 
-**Requirements:** Claude Code v2.1.83+ (for auto mode), `git`, `gh`, and bash.
+**Requirements:** `bash`, `git`, `curl` and `gh`. Claude Code v2.1.83+ (for auto mode).
+
+Leash doesn't update itself: once installed, every file is yours.
 
 ## How you work with it
 
 ```
 Issue  →  Plan  →  Implement  →  Review  →  PR  →  You merge
-          (plan mode)  (auto mode, gated)   (by risk)
+          (plan mode)  (gated)    (by risk)
 ```
 
 1. **Write an issue.** What, why and acceptance criteria.
 2. **Start a session for it**, ideally in its own worktree so several issues can run in
-   parallel:
+   parallel. With Claude Code:
    ```bash
    claude --worktree 42-login-oauth
    ```
-   Claude Code creates the worktree and starts the session inside it. Then tell the agent:
-   *"work on #42"*. Using another agent? Create the worktree yourself with
-   `git worktree add ../myproject-42 -b 42-login-oauth` and start it there.
-3. **Approve the plan.** Sessions start in plan mode, so the agent can't edit anything yet.
-   It reads the issue and the docs and proposes a plan with a **risk level**. If the work is
-   too big for one session, it proposes how to split the issue.
-4. **Let it run.** Approve the plan in auto mode. Every edited file gets formatted, and the
-   agent can't stop while `scripts/check.sh` fails (after 3 failed attempts it stops and
-   hands control back to you). Dangerous commands stay blocked.
+   With other agents, create the worktree yourself with
+   `git worktree add ../myproject-42 -b 42-login-oauth` and start it there. Then tell the
+   agent: *"work on #42"*.
+3. **Approve the plan.** Start in plan mode (Claude Code does by default; in Codex and Copilot
+   use `/plan`), so the agent can't edit anything yet. It reads the issue and the docs and
+   proposes a plan with a **risk level**. If the work is too big for one session, it proposes
+   how to split the issue.
+4. **Let it run.** When the agent tries to stop, the changed files get formatted and
+   `scripts/check.sh` runs. While it fails, the agent can't stop (after 3 failed attempts it
+   stops and hands control back to you). Dangerous commands stay blocked.
 5. **Review by risk** (see below). Read the tests first.
-6. **Ship it with `/pr`.** It checks the Definition of Done, suggests a title and body and
-   opens the PR with `Closes #42`. A human always merges.
+6. **Ship it with the `pr` skill.** It checks the Definition of Done, suggests a title and
+   body and opens the PR with `Closes #42`. A human always merges.
 
-### Commands
+### Skills
 
-| Command | What it does |
+| Skill | What it does |
 |---|---|
-| `/review [base]` | A reviewer subagent with a clean context reviews the branch against its issue. You see its report, plus the agent's opinion on each finding. |
-| `/pr [notes]` | Checks the Definition of Done, proposes the PR, then commits, pushes and opens it. |
-| `/docs-sync [path]` | Finds docs that no longer match the code. Run it weekly or before a release. |
+| `review` | A reviewer subagent with a clean context reviews the branch against its issue. You see its report, plus the agent's opinion on each finding. |
+| `pr` | Checks the Definition of Done, proposes the PR, then commits, pushes and opens it. Only runs when you ask for it. |
+| `docs-sync` | Finds docs that no longer match the code. Run it weekly or before a release. |
+
+Call them as `/review` in Claude Code and Copilot, or `$review` in Codex.
 
 ### Review by risk
 
 | Risk | Examples | Review |
 |---|---|---|
 | Low | config, copy, local refactors covered by tests | Green CI and a quick look at the diff |
-| Medium | business logic, internal APIs | `/review`, then read the diff and the tests |
-| High | auth, payments, data, migrations, public APIs | `/review` (ideally another model too), a full human review and a security pass |
+| Medium | business logic, internal APIs | `review`, then read the diff and the tests |
+| High | auth, payments, data, migrations, public APIs | `review` (ideally another model too), a full human review and a security pass |
+
+## What gets installed
+
+| | Common | Claude Code | GitHub Copilot | Codex |
+|---|---|---|---|---|
+| Instructions | `AGENTS.md` | `CLAUDE.md` → `@AGENTS.md` | reads `AGENTS.md` | reads `AGENTS.md` |
+| Skills | `.agents/skills/` | one symlink per skill in `.claude/skills/` | reads `.agents/skills/` | reads `.agents/skills/` |
+| Reviewer | `.agents/agents/reviewer.md` | `.claude/agents/reviewer.md` | `.github/agents/reviewer.agent.md` | `.codex/agents/reviewer.toml` |
+| Stop gate | `.leash/hooks/verify.sh` | `.claude/settings.json` | `.github/hooks/leash.json` | `.codex/hooks.json` |
+| Blocked commands | | `permissions.deny` | `.leash/hooks/guard.sh` | `.codex/rules/leash.rules` |
+| Verification | `scripts/check.sh`, `scripts/format.sh`, CI | | | |
+
+The reviewer files for each agent are generated from `.agents/agents/reviewer.md` when you
+install. If you change the source later, copy the change to them (or delete them and run the
+installer again).
 
 ## The rules
 
@@ -104,21 +132,22 @@ Issue  →  Plan  →  Implement  →  Review  →  PR  →  You merge
 You don't need everything on day one:
 
 1. `AGENTS.md`, `scripts/check.sh`, the Stop gate and CI. This is the core.
-2. The format hook and the command allowlist, once approving commands or fixing formatting
-   gets annoying.
-3. `/pr`, once writing PR descriptions gets tedious.
-4. `/review`, once review becomes your bottleneck.
-5. `/docs-sync`, once `docs/` starts growing.
+2. The formatter and the blocked commands, once fixing formatting or approving commands gets
+   annoying.
+3. `pr`, once writing PR descriptions gets tedious.
+4. `review`, once review becomes your bottleneck.
+5. `docs-sync`, once `docs/` starts growing.
 
-## Updating
+## Developing Leash
 
-```bash
-git -C ~/.leash pull
-~/.leash/install.sh /path/to/your/project
 ```
-
-The installer only adds files that are missing. Files you already customized are listed but
-never touched, so you can compare them with `~/.leash/template/` and merge what you want.
+.agents/      skills and the reviewer source (installed as is)
+.leash/hooks/ verify.sh and guard.sh (installed as is)
+adapters/     per-agent config: claude/, copilot/, codex/
+template/     project files copied once: AGENTS.md, scripts/, docs/, ci/
+install.sh    the installer
+tests/        bash tests/install.test.sh
+```
 
 ## License
 
