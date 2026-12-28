@@ -20,6 +20,7 @@ assert_file() { [ -f "$1/$2" ] || fail "missing $2"; }
 assert_no_file() { [ ! -e "$1/$2" ] || fail "unexpected $2"; }
 assert_link() { [ -L "$1/$2" ] && [ -f "$1/$2/SKILL.md" ] || fail "$2 is not a working symlink"; }
 assert_contains() { grep -q -- "$3" "$1/$2" || fail "$2 does not contain: $3"; }
+assert_not_contains() { ! grep -q -- "$3" "$1/$2" || fail "$2 contains: $3"; }
 assert_output() { grep -q -- "$1" "$work/out.log" || fail "output does not contain: $1"; }
 test_case() { current="$1"; echo "• $1"; }
 
@@ -33,6 +34,7 @@ for s in pr review docs-sync; do assert_link "$d" ".claude/skills/$s"; done
 assert_contains "$d" .claude/agents/reviewer.md "tools: Read, Grep, Glob, Bash"
 assert_contains "$d" .claude/agents/reviewer.md "Review order:"
 assert_contains "$d" .gitignore "--- Leash ---"
+assert_not_contains "$d" .claude/settings.json "defaultMode"
 assert_no_file "$d" .codex
 assert_no_file "$d" .github/hooks
 [ -x "$d/.leash/hooks/verify.sh" ] || fail "verify.sh is not executable"
