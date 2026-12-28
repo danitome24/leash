@@ -257,7 +257,7 @@ nav ul a[aria-current="page"] { color: var(--text); }
 
 /* docs page */
 .docs-layout { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 56px; padding: 56px 0 96px; }
-@media (max-width: 860px) { .docs-layout { grid-template-columns: 1fr; gap: 24px; padding-top: 32px; } }
+@media (max-width: 860px) { .docs-layout { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-top: 32px; } }
 .toc { position: sticky; top: 92px; align-self: start; display: grid; gap: 2px; font-size: 14px; }
 .toc a { color: var(--muted); text-decoration: none; padding: 6px 10px; border-radius: 7px; }
 .toc a:hover { color: var(--text); background: var(--bg-2); }
@@ -283,6 +283,12 @@ nav ul a[aria-current="page"] { color: var(--text); }
 }
 .doc .term { margin-top: 24px; }
 .doc .points { margin-top: 24px; }
+.gates { border: 1px solid var(--line); border-radius: var(--radius); overflow-x: auto; margin: 20px 0; background: var(--bg-2); }
+.gates table { width: 100%; min-width: 620px; border-collapse: collapse; font-size: 14px; }
+.gates th, .gates td { padding: 12px 14px; text-align: left; vertical-align: top; color: var(--muted); }
+.gates th { color: var(--text); font-weight: 600; }
+.gates tbody tr { border-top: 1px solid var(--line); }
+
 .defs { display: grid; gap: 0; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; margin-top: 20px; }
 .defs > div { display: grid; grid-template-columns: 160px 1fr; gap: 16px; padding: 14px 18px; background: var(--bg-2); }
 .defs > div + div { border-top: 1px solid var(--line); }

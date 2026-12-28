@@ -219,6 +219,68 @@ need a paid GitHub plan. More in GitHub's docs on
 [rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets)
 and [code owners](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners).
 
+### Where the gates apply
+
+Not every gate holds in every place your agent runs. For **Claude Code**:
+
+| | Local | Local with `/sandbox` | Cloud session with one repository | Project thread, or cloud session with several repositories |
+|---|---|---|---|---|
+| Deny rules | yes | yes, and sandboxed scripts can't get around the file rules | yes | **no** |
+| Stop gate | yes | yes, it runs outside the sandbox | yes | **no** |
+| CI | yes | yes | yes | yes |
+| Branch protection | if you turned it on | if you turned it on | if you turned it on | if you turned it on |
+
+CI reports a broken change, but only branch protection stops the merge. **Without it, nothing stops
+a cloud thread from merging a broken change:** the thread has no Stop gate, no rule against merging,
+and can push to any branch. [Protect your default branch](#protect-the-default-branch) before you
+use them.
+
+**Sandbox.** It limits, at the operating system level, where the agent's shell commands can write
+and what they can connect to. To turn it on:
+
+1. On Linux and WSL2, install its two dependencies, then restart Claude Code. macOS needs nothing.
+   ```bash
+   sudo apt-get install bubblewrap socat
+   ```
+   Some Ubuntu versions also need an
+   [AppArmor profile](https://code.claude.com/docs/en/sandbox-troubleshooting#add-an-apparmor-profile-for-bubblewrap).
+2. Run `/sandbox` in Claude Code and pick a mode. If it only shows a **Dependencies** tab, something
+   from step 1 is missing. The choice is saved for you alone, in `.claude/settings.local.json`.
+3. Use HTTPS for your git remote (`git remote set-url origin https://github.com/OWNER/REPO.git`, in
+   your own terminal). The sandbox hides your SSH keys, so SSH remotes need extra setup. The first
+   connection to `github.com` can ask for your approval.
+4. Test it: ask Claude to run `touch ~/sandbox-probe` and don't approve a retry outside the sandbox.
+   It must fail with `Read-only file system` (`Operation not permitted` on macOS).
+
+If the sandbox can't start, Claude Code warns you and runs commands without it. To make it refuse to
+start instead, set `"failIfUnavailable": true` under `"sandbox"` in `~/.claude/settings.json`. Hooks
+run outside the sandbox with your full access, and `verify.sh` runs your tests, so code the agent
+wrote runs there too. For a hard boundary, run everything in a container or a VM.
+
+**Cloud sessions.** They work on a fresh clone, so only what you commit reaches them, and
+`scripts/check.sh` needs your dependencies installed in the cloud environment. A session loads
+`.claude/settings.json` only if it started with one repository and you added no others. Project
+threads and Claude Tag sessions never load it.
+
+**Don't put real secrets in a cloud environment's variables.** Every command the agent runs can read
+them, and so can anyone who uses that environment. In a thread there isn't even a deny rule in the
+way. Use test values, or a
+[network secret](https://code.claude.com/docs/en/cloud-environments#add-network-secrets), which stays
+outside the session's machine.
+
+**Other agents.** CI and branch protection work the same with all of them. Hooks don't:
+
+- **GitHub Copilot:** its cloud agent runs `.github/hooks/`, so the Stop gate and `guard.sh` apply
+  once that folder is on your default branch. In the CLI's own sandbox, hooks run *inside* it, so
+  your check can fail for lack of access.
+- **Codex:** its docs don't say that Codex Cloud loads a repository's hooks or rules. Count only on
+  CI and branch protection there.
+
+This comes from the docs of
+[Claude Code](https://code.claude.com/docs/en/cloud-environments#what-carries-over-from-your-setup),
+[Copilot](https://docs.github.com/en/copilot/reference/hooks-reference) and
+[Codex](https://learn.chatgpt.com/docs/hooks) as of December 2026.
+
 ## The rules
 
 - **`AGENTS.md` is an index, not an encyclopedia.** Keep it under 100 lines. Anything longer
