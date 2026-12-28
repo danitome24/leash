@@ -18,7 +18,7 @@ lint are failing.
   The issue says what to do, git records the change, and the PR explains why.
 - **Prompts get ignored. Gates don't.** Anything a machine can check goes in a hook, a linter
   or CI, not in a wall of instructions.
-- **Review is the bottleneck.** Every change gets a risk level, and that level decides
+- **Review is the bottleneck.** Every plan comes with a risk level, and that level decides
   how much review the change gets. A reviewer subagent with a clean context gives you a
   second opinion.
 
@@ -62,7 +62,7 @@ Leash doesn't update itself: once installed, every file is yours.
 
 ```
 Issue  →  Plan  →  Implement  →  Review  →  PR  →  You merge
-          (optional)   (gated)    (by risk)
+                       (gated)    (by risk)
 ```
 
 1. **Write an issue.** What, why and acceptance criteria.
@@ -74,10 +74,10 @@ Issue  →  Plan  →  Implement  →  Review  →  PR  →  You merge
    With other agents, create the worktree yourself with
    `git worktree add ../myproject-42 -b 42-login-oauth` and start it there. Then tell the
    agent: *"work on #42"*.
-3. **Approve the plan, if the issue needs one.** Start in plan mode
-   (`claude --permission-mode plan`; in Codex and Copilot, `/plan`). The agent reads the issue
-   and the docs and proposes a plan with a **risk level**. If the work is too big for one
-   session, it proposes how to split the issue.
+3. **The agent plans.** It reads the issue and the docs and writes a short plan with a **risk
+   level** before it edits. If the work is too big for one session, it proposes how to split the
+   issue. To approve the plan first, start in plan mode (`claude --permission-mode plan`; in
+   Codex and Copilot, `/plan`).
 4. **Let it run.** When the agent tries to stop, the changed files get formatted and
    `scripts/check.sh` runs every check and lists the ones that failed. While any fails, the agent
    can't stop (after 3 failed attempts it stops and hands control back to you). Dangerous

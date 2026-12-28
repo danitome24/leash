@@ -33,8 +33,9 @@ This file is an INDEX, not an encyclopedia. Target: < 100 lines.
 ## How we work
 1. One GitHub issue = one session = one PR. Read the issue first (`gh issue view <n>`).
    Branch: `<n>-<short-slug>` (e.g. `42-login-oauth`).
-2. Explore the code and the relevant docs, then say the risk level (low / medium / high).
-3. If the work doesn't fit in one session, don't start: propose how to split the issue.
+2. Before you edit, explore the code and the relevant docs, then write a short plan with a risk
+   level (low / medium / high).
+3. If the plan doesn't fit in one session, don't start: propose how to split the issue.
 4. Implement in small steps, verifying each one.
 5. If a decision contradicts docs/ or isn't covered by them, stop and ask.
 6. Finish with the `pr` skill.
@@ -49,7 +50,7 @@ A task is NOT done until:
 ## Rules that can't be checked automatically
 <!-- Only judgment/intent. If a rule can be automated, move it to a hook/linter. -->
 - Don't modify existing tests to make them pass; if a test looks wrong, say so and ask.
-- Don't add new dependencies without saying so.
+- Don't add new dependencies without mentioning them in the plan.
 - ...
 
 ## Lessons learned

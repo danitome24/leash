@@ -100,7 +100,7 @@
       <ol>
         <li><b>Write an issue.</b> What, why and acceptance criteria.</li>
         <li><b>Start a session for it</b>, ideally in its own worktree so several issues can run in parallel. With Claude Code: <code>claude --worktree 42-login-oauth</code>. With other agents: <code>git worktree add ../myproject-42 -b 42-login-oauth</code> and start it there. Then: <em>"work on #42"</em>.</li>
-        <li><b>Approve the plan, if the issue needs one.</b> Start in <a href="https://github.com/danitome24/leash#auto-mode-and-plan-mode">plan mode</a> (<code>claude --permission-mode plan</code>; in Codex and Copilot, <code>/plan</code>). The agent reads the issue and the docs and proposes a plan with a risk level. If the work is too big for one session, it proposes how to split the issue.</li>
+        <li><b>The agent plans.</b> It reads the issue and the docs and writes a short plan with a risk level before it edits. If the work is too big for one session, it proposes how to split the issue. To approve the plan first, start in <a href="https://github.com/danitome24/leash#auto-mode-and-plan-mode">plan mode</a> (<code>claude --permission-mode plan</code>; in Codex and Copilot, <code>/plan</code>).</li>
         <li><b>Let it run</b>, behind the <a href="#stop-gate">Stop gate</a>.</li>
         <li><b>Review by risk.</b> Read the tests first.</li>
         <li><b>Ship it with the <code>pr</code> skill.</b> It checks the Definition of Done, suggests a title and body, and opens the PR with <code>Closes #42</code>. A human always merges.</li>
@@ -141,7 +141,7 @@
 
     <section id="review">
       <h2>Review by risk</h2>
-      <p>Every change gets a risk level. The risk level sets the review.</p>
+      <p>The plan sets the risk level. The risk level sets the review.</p>
       <div class="risk" style="margin-top:20px">
         <div class="risk-row"><span class="badge b-low">LOW</span><span class="ex">Config, copy, local refactors covered by tests</span><span class="rv">Green CI and a quick look at the diff</span></div>
         <div class="risk-row"><span class="badge b-med">MEDIUM</span><span class="ex">Business logic, internal APIs</span><span class="rv"><code>review</code>, then read the diff and the tests</span></div>
