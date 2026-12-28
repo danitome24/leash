@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documentación de Leash: instala y configura guardarraíles para agentes de programación con IA</title>
+<meta name="description" content="Cómo instalar Leash para Claude Code, Codex o GitHub Copilot, y cómo el Stop gate, la revisión según el riesgo, las skills y la documentación evitan que el agente haga trampas.">
+<link rel="canonical" href="https://danitome24.github.io/leash/es/docs.html">
+<link rel="alternate" hreflang="en" href="https://danitome24.github.io/leash/docs.html">
+<link rel="alternate" hreflang="es" href="https://danitome24.github.io/leash/es/docs.html">
+<link rel="alternate" hreflang="x-default" href="https://danitome24.github.io/leash/docs.html">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0e0f12">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Leash">
+<meta property="og:locale" content="es_ES">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:url" content="https://danitome24.github.io/leash/es/docs.html">
+<meta property="og:title" content="Documentación de Leash: instala y configura guardarraíles para agentes de programación con IA">
+<meta property="og:description" content="Instala Leash para Claude Code, Codex o GitHub Copilot y aprende cómo funcionan el Stop gate, la revisión según el riesgo y las skills.">
+<meta property="og:image" content="https://danitome24.github.io/leash/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Documentación de Leash: instala y configura guardarraíles para agentes de programación con IA">
+<meta name="twitter:description" content="Instala Leash para Claude Code, Codex o GitHub Copilot y aprende cómo funcionan el Stop gate, la revisión según el riesgo y las skills.">
+<meta name="twitter:image" content="https://danitome24.github.io/leash/og.png">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Documentación de Leash: instala y configura guardarraíles para agentes de programación con IA",
+  "description": "Cómo instalar Leash para Claude Code, Codex o GitHub Copilot, y cómo el Stop gate, la revisión según el riesgo, las skills y la documentación evitan que el agente haga trampas.",
+  "url": "https://danitome24.github.io/leash/es/docs.html",
+  "image": "https://danitome24.github.io/leash/og.png",
+  "inLanguage": "es",
+  "about": { "@type": "SoftwareApplication", "name": "Leash", "url": "https://danitome24.github.io/leash/es/" },
+  "author": { "@type": "Person", "name": "danitome24", "url": "https://github.com/danitome24" }
+}
+</script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="./">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#16181d"/><path d="M8 22c0-7 4-12 10-12a5 5 0 0 1 0 10h-4" fill="none" stroke="#c8f169" stroke-width="3" stroke-linecap="round"/></svg>
+      Leash
+    </a>
+    <ul>
+      <li><a href="docs.html" aria-current="page">Docs</a></li>
+      <li><a href="../docs.html" lang="en" hreflang="en">English</a></li>
+    </ul>
+    <a class="gh" href="https://github.com/danitome24/leash">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      GitHub
+    </a>
+  </div>
+</nav>
+
+<div class="wrap docs-layout">
+  <aside class="toc">
+    <div class="kicker">Docs</div>
+    <a href="#install">Instalación</a>
+    <a href="#working">Trabajar en una issue</a>
+    <a href="#stop-gate">El Stop gate</a>
+    <a href="#blocked">Comandos bloqueados</a>
+    <a href="#review">Revisión según el riesgo</a>
+    <a href="#skills">Skills</a>
+    <a href="#installed">Qué se instala</a>
+    <a href="#rules">Las reglas</a>
+    <a href="#adopt">Adóptalo poco a poco</a>
+  </aside>
+
+  <main class="doc">
+    <h1>Documentación de Leash</h1>
+    <p class="sub">Todo lo que no cabe en la página de inicio: cómo instalarlo, cómo funciona cada pieza y cómo ir adoptándolo.</p>
+
+    <section id="install">
+      <h2>Instalación</h2>
+      <p>Desde la carpeta de tu proyecto (nuevo o existente), elige tus agentes:</p>
+      <pre class="block">curl -fsSL https://raw.githubusercontent.com/danitome24/leash/main/install.sh \
+  | bash -s -- --agent claude</pre>
+      <div class="defs">
+        <div><b><code>--agent</code></b><span><code>claude</code>, <code>codex</code>, <code>copilot</code> o varios a la vez: <code>--agent claude,codex</code>.</span></div>
+        <div><b><code>--ci</code></b><span><code>github</code>, <code>gitlab</code> o <code>none</code>. Por defecto se detecta a partir del remoto de git.</span></div>
+        <div><b><code>--dir</code></b><span>Proyecto en el que instalar. Por defecto, la carpeta actual.</span></div>
+      </div>
+      <p>El instalador <b>nunca sobrescribe nada</b>. Si un archivo ya existe, lo deja como está y te avisa. Si ya existe el archivo de configuración de tu agente (<code>.claude/settings.json</code>, <code>.codex/hooks.json</code>, <code>.codex/config.toml</code>), la versión de Leash se guarda al lado como <code>*.leash.*</code> para que la combines tú (o tu agente). <b>El Stop gate no se activa hasta que lo hagas.</b> Una vez activo, el agente no puede editar esos archivos, así que los cambios posteriores te toca combinarlos a ti.</p>
+
+      <h3>Adáptalo a tu proyecto (unos 10 minutos)</h3>
+      <ol>
+        <li><b>Dile cómo verificar tu proyecto.</b> Abre <code>scripts/check.sh</code> en tu editor y pon ahí tus comandos de tests, typecheck y lint. Hazlo tú: el agente <a href="#blocked">no puede editar este archivo</a>. El formateador va en <code>scripts/format.sh</code>. Ambos incluyen ya ejemplos para Node, Python y Go. <b>Hasta que lo hagas, la comprobación falla a propósito:</b> el <a href="#stop-gate">Stop gate</a> bloquea al agente y la CI sale en rojo, porque no se está verificando nada.</li>
+        <li><b>Describe tu proyecto.</b> Rellena <code>AGENTS.md</code>: qué es el proyecto, los comandos y lo que el agente no puede ver en el código. ¿Ya tienes uno? Pídele al agente que lo convierta.</li>
+        <li><b>Inicia sesión en la CLI de GitHub</b> con <code>gh auth login</code>. La usan las skills <code>pr</code> y <code>review</code>.</li>
+        <li><b>Solo en Codex:</b> abre Codex en el proyecto, márcalo como de confianza y aprueba los hooks de Leash con <code>/hooks</code>. Hasta entonces, Codex ignora <code>.codex/</code>.</li>
+      </ol>
+      <p><b>Requisitos:</b> <code>bash</code>, <code>git</code>, <code>curl</code> y <code>gh</code>. Claude Code v2.1.283+ (arranca en <a href="https://github.com/danitome24/leash#auto-mode">auto mode</a>). Las versiones anteriores también funcionan. Leash no se actualiza solo: una vez instalado, todos los archivos son tuyos.</p>
+    </section>
+
+    <section id="working">
+      <h2>Trabajar en una issue</h2>
+      <ol>
+        <li><b>Escribe una issue.</b> Qué, por qué y criterios de aceptación.</li>
+        <li><b>Abre una sesión para ella</b>, a ser posible en su propio worktree, para poder llevar varias issues en paralelo. Con Claude Code: <code>claude --worktree 42-login-oauth</code>. Con otros agentes: <code>git worktree add ../myproject-42 -b 42-login-oauth</code> y arráncalo ahí. Después: <em>«trabaja en la #42»</em>.</li>
+        <li><b>El agente planifica.</b> Lee la issue y la documentación y escribe un plan breve con un nivel de riesgo antes de editar. Si el trabajo es demasiado grande para una sesión, propone cómo dividir la issue.</li>
+        <li><b>Déjalo trabajar</b>, bajo el control del <a href="#stop-gate">Stop gate</a>.</li>
+        <li><b>Revisa según el riesgo.</b> Lee primero los tests.</li>
+        <li><b>Entrégalo con la skill <code>pr</code>.</b> Comprueba la Definition of Done, sugiere un título y una descripción, y abre la PR con <code>Closes #42</code>. El merge siempre lo hace una persona.</li>
+      </ol>
+    </section>
+
+    <section id="stop-gate">
+      <h2>El Stop gate</h2>
+      <p>«Hecho» significa que tus comprobaciones pasan. Leash conecta <code>scripts/check.sh</code> al hook Stop del agente.</p>
+      <ul class="points">
+        <li><span class="n">1</span><span><b>El agente intenta parar.</b> Se formatean los archivos modificados y <code>scripts/check.sh</code> ejecuta todas las comprobaciones.</span></li>
+        <li><span class="n">2</span><span><b>¿Falla?</b> El agente recibe la salida, que termina con la lista de comprobaciones fallidas, y no puede parar. Sigue corrigiendo.</span></li>
+        <li><span class="n">3</span><span><b>Tras tres intentos fallidos</b>, te devuelve el control en lugar de quedarse en un bucle infinito.</span></li>
+        <li><span class="n">4</span><span><b>Los <a href="#blocked">comandos peligrosos</a> siguen bloqueados</b> en todo momento, igual que editar el propio Stop gate.</span></li>
+      </ul>
+      <div class="term" aria-label="Sesión de ejemplo: el Stop gate bloquea al agente hasta que pasan las comprobaciones">
+        <div class="term-bar"><i></i><i></i><i></i><span>~/myproject · 42-login-oauth</span></div>
+        <div class="term-body" id="term"></div>
+      </div>
+      <button class="replay" id="replay">↻ repetir</button>
+    </section>
+
+    <section id="blocked">
+      <h2>Comandos bloqueados</h2>
+      <p>Si el agente se equivoca una vez, ¿puedes deshacerlo? El código malo se puede revertir. El trabajo perdido o una PR con el merge ya hecho, no. Por eso el agente no puede hacer nada de esto:</p>
+      <div class="defs">
+        <div><b>Perder trabajo sin commit</b><span><code>git reset --hard</code>, <code>git checkout -- …</code>, <code>git restore</code>, <code>git clean</code>, <code>git stash drop</code>, <code>rm -rf</code></span></div>
+        <div><b>Hacer merge de una PR</b><span><code>gh pr merge</code>, <code>gh api …/merge</code></span></div>
+        <div><b>Leer secretos</b><span><code>.env</code> y <code>.env.*</code>, en cualquier carpeta</span></div>
+        <div><b>Editar el Stop gate</b><span><code>.leash/hooks/</code>, <code>scripts/check.sh</code> y la configuración de los agentes</span></div>
+        <div><b>Force push</b><span>En Codex y Copilot. En Claude Code solo lo bloquea el auto mode, salvo que se lo pidas tú.</span></div>
+      </div>
+      <p>Estas reglas evitan errores, no a quien se empeñe en saltárselas: un script que haga lo mismo pasa sin problema. En Codex, parte de ellas solo funciona cuando apruebas los hooks con <code>/hooks</code>. El README recoge <a href="https://github.com/danitome24/leash#blocked-commands">lo que no se puede bloquear en cada agente</a>.</p>
+      <h3>Cambiar <code>scripts/check.sh</code></h3>
+      <p>Decide cuándo ha terminado el agente, así que solo lo editas tú. <b>La primera vez</b>, añade una línea <code>run &lt;command&gt;</code> por comprobación en tu editor justo después de instalar, ejecútalo y haz commit. <b>Más adelante</b>, pregúntale al agente qué líneas hay que cambiar: puede leer y ejecutar el archivo, pero la edición la haces tú.</p>
+      <p><b>Que sea rápido.</b> Se ejecuta cada vez que el agente intenta parar. Las comprobaciones que tardan más de unos 2 minutos, como los tests end-to-end, van en la CI.</p>
+    </section>
+
+    <section id="review">
+      <h2>Revisión según el riesgo</h2>
+      <p>El plan fija el nivel de riesgo. El nivel de riesgo fija la revisión.</p>
+      <div class="risk" style="margin-top:20px">
+        <div class="risk-row"><span class="badge b-low">BAJO</span><span class="ex">Configuración, textos, refactors locales cubiertos por tests</span><span class="rv">CI en verde y un vistazo al diff</span></div>
+        <div class="risk-row"><span class="badge b-med">MEDIO</span><span class="ex">Lógica de negocio, API internas</span><span class="rv"><code>review</code> y después leer el diff y los tests</span></div>
+        <div class="risk-row"><span class="badge b-high">ALTO</span><span class="ex">Autenticación, pagos, datos, migraciones, API públicas</span><span class="rv"><code>review</code> (mejor si también lo revisa otro modelo), una revisión humana completa y una de seguridad</span></div>
+      </div>
+    </section>
+
+    <section id="skills">
+      <h2>Skills</h2>
+      <p>Se invocan con <code>/review</code> en Claude Code y Copilot, o con <code>$review</code> en Codex.</p>
+      <div class="defs">
+        <div><b><code>review</code></b><span>Un subagente revisor con el contexto limpio revisa la rama comparándola con su issue. Ves su informe y la opinión del agente sobre cada hallazgo.</span></div>
+        <div><b><code>pr</code></b><span>Comprueba la Definition of Done, propone la PR y después hace commit, hace push y la abre. Solo se ejecuta cuando se lo pides.</span></div>
+        <div><b><code>docs-sync</code></b><span>Encuentra documentación que ya no coincide con el código. Ejecútala cada semana o antes de una release.</span></div>
+      </div>
+    </section>
+
+    <section id="installed">
+      <h2>Qué se instala</h2>
+      <p>Un núcleo común que usan todos los agentes:</p>
+      <div class="defs">
+        <div><b>Instrucciones</b><span><code>AGENTS.md</code> y <code>docs/</code></span></div>
+        <div><b>Verificación</b><span><code>scripts/check.sh</code>, <code>scripts/format.sh</code> y un workflow de CI</span></div>
+        <div><b>Stop gate</b><span><code>.leash/hooks/verify.sh</code></span></div>
+        <div><b>Skills</b><span><code>.agents/skills/</code></span></div>
+        <div><b>Revisor</b><span><code>.agents/agents/reviewer.md</code></span></div>
+      </div>
+      <h3>Y un adaptador ligero por agente</h3>
+      <div class="per-agent">
+        <div class="adapter"><h4>Claude Code</h4>
+          <ul><li><code>CLAUDE.md</code> → <code>@AGENTS.md</code></li><li><code>.claude/settings.json</code>: Stop gate y <code>permissions.deny</code></li><li><code>.claude/skills/</code>: un enlace simbólico por skill</li><li><code>.claude/agents/reviewer.md</code></li></ul>
+        </div>
+        <div class="adapter"><h4>Codex</h4>
+          <ul><li>lee <code>AGENTS.md</code> y <code>.agents/skills/</code></li><li><code>.codex/hooks.json</code> y <code>config.toml</code></li><li><code>.codex/rules/leash.rules</code> y <code>.leash/hooks/guard.sh</code>: comandos bloqueados</li><li><code>.codex/agents/reviewer.toml</code></li></ul>
+        </div>
+        <div class="adapter"><h4>GitHub Copilot</h4>
+          <ul><li>lee <code>AGENTS.md</code> y <code>.agents/skills/</code></li><li><code>.github/hooks/leash.json</code></li><li><code>.leash/hooks/guard.sh</code>: comandos bloqueados</li><li><code>.github/agents/reviewer.agent.md</code></li></ul>
+        </div>
+      </div>
+      <p>Los archivos del revisor de cada agente se generan a partir de <code>.agents/agents/reviewer.md</code> durante la instalación. Si más adelante cambias el original, copia el cambio en ellos (o bórralos y vuelve a ejecutar el instalador).</p>
+    </section>
+
+    <section id="rules">
+      <h2>Las reglas</h2>
+      <ul class="rules" style="margin-top:20px">
+        <li><b>AGENTS.md es un índice, no una enciclopedia.</b><span>Menos de 100 líneas. Todo lo que pase de 2 o 3 líneas va en <code>docs/</code> y se enlaza.</span></li>
+        <li><b>Solo lo que el agente no puede ver en el código.</b><span>Comandos exactos, decisiones y restricciones. Nada de mapas de carpetas: se quedan obsoletos.</span></li>
+        <li><b>Objetivos y motivos, no pasos en mayúsculas.</b><span>Frases sencillas que expliquen el porqué, para que el agente sepa cuándo una regla no aplica.</span></li>
+        <li><b>Controles antes que instrucciones.</b><span>Si una máquina puede comprobarlo, automatízalo.</span></li>
+        <li><b>¿Corriges lo mismo dos veces? Automatízalo.</b><span>Si no puedes, añade una línea a «Lessons learned» en <code>AGENTS.md</code>.</span></li>
+        <li><b>Una issue = una sesión = una PR.</b><span>Sin archivos de tareas, sin archivos de planes y sin memoria del agente entre sesiones.</span></li>
+        <li><b>El revisor no es el autor.</b><span>Contexto limpio y, para el código crítico, otra herramienta u otro modelo.</span></li>
+        <li><b>Añade piezas solo si hay un problema real.</b><span>Nada de hooks o documentación de más «por si acaso».</span></li>
+      </ul>
+    </section>
+
+    <section id="adopt">
+      <h2>Adóptalo poco a poco</h2>
+      <p>No lo necesitas todo desde el primer día. Empieza por el núcleo y añade el resto cuando lo eches en falta.</p>
+      <div class="ladder" style="margin-top:20px">
+        <div class="rung core"><span><b><code>AGENTS.md</code>, <code>scripts/check.sh</code>, el Stop gate y la CI.</b> <span>Este es el núcleo.</span></span></div>
+        <div class="rung"><span><b>Formateador y comandos bloqueados</b> <span>cuando corregir el formato o aprobar comandos empiece a cansar.</span></span></div>
+        <div class="rung"><span><b><code>pr</code></b> <span>cuando escribir las descripciones de las PR se haga pesado.</span></span></div>
+        <div class="rung"><span><b><code>review</code></b> <span>cuando la revisión sea tu cuello de botella.</span></span></div>
+        <div class="rung"><span><b><code>docs-sync</code></b> <span>cuando <code>docs/</code> empiece a crecer.</span></span></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Leash · Licencia MIT</span>
+    <span><a href="./">Inicio</a> · <a href="https://github.com/danitome24/leash">GitHub</a></span>
+  </div>
+</footer>
+
+<script>
+  const lines = [
+    ['<span class="c-acc">●</span> He implementado el callback de OAuth y la renovación de sesión.', 500],
+    ['<span class="c-acc">●</span> ¡Todo listo! El flujo de login ya funciona.', 700],
+    ['', 200],
+    ['<span class="c-amb">⏵ Stop hook</span> <span class="c-dim">.leash/hooks/verify.sh</span>', 500],
+    ['<span class="c-dim">  format  </span>3 files formatted', 400],
+    ['<span class="c-dim">  check   </span>scripts/check.sh', 600],
+    ['<span class="c-red">  ✗ tests  </span>auth/refresh.test.ts › expired token', 300],
+    ['<span class="c-red">           </span><span class="c-mut">expected 401, received 500</span>', 300],
+    ['<span class="c-red">  ✗ blocked:</span> checks failing (attempt 1/3)', 800],
+    ['', 200],
+    ['<span class="c-acc">●</span> La renovación lanza un error con los tokens caducados. Lo corrijo.', 700],
+    ['<span class="c-dim">  edit    </span>src/auth/refresh.ts', 600],
+    ['', 200],
+    ['<span class="c-amb">⏵ Stop hook</span> <span class="c-dim">.leash/hooks/verify.sh</span>', 500],
+    ['<span class="c-green">  ✓ lint · typecheck · tests</span> <span class="c-dim">(148 passed)</span>', 700],
+    ['<span class="c-green">  ✓ done.</span> Ready for review.', 0],
+  ];
+  const term = document.getElementById("term");
+  let timers = [];
+  function play() {
+    timers.forEach(clearTimeout); timers = [];
+    term.innerHTML = lines.map(([html]) => `<div class="ln">${html || "&nbsp;"}</div>`).join("");
+    const els = [...term.children];
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { els.forEach(e => e.classList.add("on")); return; }
+    let t = 300;
+    els.forEach((el, i) => { timers.push(setTimeout(() => el.classList.add("on"), t)); t += lines[i][1]; });
+  }
+  document.getElementById("replay").addEventListener("click", play);
+  new IntersectionObserver((entries, obs) => {
+    if (entries[0].isIntersecting) { play(); obs.disconnect(); }
+  }, { threshold: 0.35 }).observe(term);
+</script>
+</body>
+</html>

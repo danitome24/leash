@@ -49,6 +49,8 @@ nav ul a:hover { color: var(--text); }
 }
 .gh:hover { border-color: var(--muted); }
 nav ul { margin-left: auto; margin-right: 20px; }
+@media (max-width: 420px) { nav ul { gap: 14px; margin-right: 12px; } }
+@media (max-width: 360px) { .gh svg { display: none; } }
 
 /* hero */
 .hero { padding: 96px 0 72px; text-align: center; position: relative; overflow: hidden; }
@@ -257,7 +259,7 @@ nav ul a[aria-current="page"] { color: var(--text); }
 
 /* docs page */
 .docs-layout { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 56px; padding: 56px 0 96px; }
-@media (max-width: 860px) { .docs-layout { grid-template-columns: 1fr; gap: 24px; padding-top: 32px; } }
+@media (max-width: 860px) { .docs-layout { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-top: 32px; } }
 .toc { position: sticky; top: 92px; align-self: start; display: grid; gap: 2px; font-size: 14px; }
 .toc a { color: var(--muted); text-decoration: none; padding: 6px 10px; border-radius: 7px; }
 .toc a:hover { color: var(--text); background: var(--bg-2); }
