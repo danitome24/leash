@@ -92,9 +92,6 @@ Code start in **auto mode**, where a classifier reviews risky actions instead of
 your own settings say otherwise. To switch, press `shift+tab` or start with
 `claude --permission-mode auto`.
 
-If you want to approve the plan before the agent edits, start in plan mode instead:
-`claude --permission-mode plan` (in Codex and Copilot, `/plan`).
-
 Optionally, tell the classifier what you trust in your own `~/.claude/settings.json`. Keep
 `"$defaults"` in every list, or you lose the built-in rules:
 
