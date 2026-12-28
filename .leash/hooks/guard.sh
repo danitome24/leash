@@ -4,6 +4,7 @@
 #   - merging a PR: gh pr merge, gh api .../merge
 #   - reading .env files
 #   - editing the gate itself: .leash/hooks/, scripts/check.sh and the agents' settings and hooks
+#     (in personal mode, .leash/check.sh too)
 # plus force pushes, which Claude's auto mode already blocks.
 # It reads the command text, so it stops mistakes, not a determined bypass (e.g. a Python script
 # that writes to scripts/check.sh).
@@ -105,8 +106,8 @@ check_command() {
     }
     function is_gate(p) {
       p = path(p)
-      return p ~ /(^|\/)\.leash(\/hooks(\/.*)?)?\/?$/ || p ~ /(^|\/)scripts\/(check\.sh|[^\/]*\*[^\/]*)$/ ||
-             p ~ /(^|\/)\.claude\/settings[^\/]*\.json$/ || p ~ /(^|\/)\.github\/hooks(\/.*)?$/ ||
+      return p ~ /(^|\/)\.leash(\/hooks(\/.*)?)?\/?$/ || p ~ /(^|\/)(scripts|\.leash)\/(check\.sh|[^\/]*\*[^\/]*)$/ ||
+             p ~ /(^|\/)\.claude\/settings[^\/]*\.json$/ || p ~ /(^|\/)\.(github|copilot)\/hooks(\/.*)?$/ ||
              p ~ /(^|\/)\.codex(\/(hooks\.json|config\.toml|rules(\/.*)?)?)?$/
     }
     function is_env(p) { return p ~ /(^|[\/@:])\.env(\.[A-Za-z0-9_-]+)*$/ }
@@ -170,7 +171,7 @@ check_command() {
 
     { text = text (NR > 1 ? "\n" : "") $0 }
     END {
-      gate = "only a human edits the gate (.leash/hooks, scripts/check.sh, agent settings). Propose the change instead"
+      gate = "only a human edits the gate (.leash/hooks, check.sh, agent settings). Propose the change instead"
       if (mode == "paths") {
         n = split(text, paths, "\n")
         for (k = 1; k <= n; k++) {

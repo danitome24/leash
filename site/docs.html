@@ -59,6 +59,7 @@
   <aside class="toc">
     <div class="kicker">Docs</div>
     <a href="#install">Install</a>
+    <a href="#personal">Personal mode</a>
     <a href="#working">Working on an issue</a>
     <a href="#stop-gate">The Stop gate</a>
     <a href="#blocked">Blocked commands</a>
@@ -82,6 +83,7 @@
         <div><b><code>--agent</code></b><span><code>claude</code>, <code>codex</code>, <code>copilot</code>, or several of them: <code>--agent claude,codex</code>.</span></div>
         <div><b><code>--ci</code></b><span><code>github</code>, <code>gitlab</code> or <code>none</code>. Detected from your git remote by default.</span></div>
         <div><b><code>--dir</code></b><span>Project to install into. Defaults to the current folder.</span></div>
+        <div><b><code>--personal</code></b><span>Install it <a href="#personal">only for you</a>, with nothing to commit.</span></div>
       </div>
       <p>The installer <b>never overwrites anything</b>. If a file already exists it leaves it alone and tells you. If your agent's config file already exists (<code>.claude/settings.json</code>, <code>.codex/hooks.json</code>, <code>.codex/config.toml</code>), Leash's version is written next to it as <code>*.leash.*</code> for you (or your agent) to merge. <b>The Stop gate isn't active until you do.</b> Once it is, the agent can't edit those files, so later merges are yours to do.</p>
 
@@ -93,6 +95,23 @@
         <li><b>Codex only:</b> open Codex in the project, trust it, and approve the Leash hooks with <code>/hooks</code>. Codex ignores <code>.codex/</code> until you do.</li>
       </ol>
       <p><b>Requirements:</b> <code>bash</code>, <code>git</code>, <code>curl</code> and <code>gh</code>. Claude Code v2.1.283+ (it starts in <a href="https://github.com/danitome24/leash#auto-mode">auto mode</a>). Older versions work too. Leash doesn't update itself: once installed, every file is yours.</p>
+    </section>
+
+    <section id="personal">
+      <h2>Personal mode</h2>
+      <p>Your team doesn't want Leash? Use it only in your clone:</p>
+      <pre class="block">curl -fsSL https://raw.githubusercontent.com/danitome24/leash/main/install.sh \
+  | bash -s -- --agent claude --personal</pre>
+      <p><b>Nothing shows up in <code>git status</code>.</b> What goes inside the repo is hidden with <code>.git/info/exclude</code>, and your <code>.gitignore</code> doesn't change. Then put your commands in <code>.leash/check.sh</code> yourself: it fails until you do, and the agent can't edit it.</p>
+      <div class="defs">
+        <div><b>Verification</b><span><code>.leash/check.sh</code> and <code>.leash/format.sh</code>. If the project has its own in <code>scripts/</code>, the gate runs those instead.</span></div>
+        <div><b>Instructions</b><span>An existing <code>AGENTS.md</code> is left as it is. Without one, they go in <code>CLAUDE.local.md</code>, which only Claude Code reads.</span></div>
+        <div><b>Claude Code</b><span>Gate and blocked commands in <code>.claude/settings.local.json</code>, skills and reviewer in <code>~/.claude/</code>.</span></div>
+        <div><b>Codex</b><span>Hooks and reviewer in <code>~/.codex/</code>, skills in <code>~/.agents/skills/</code>, <code>config.toml</code> and rules in the repo's <code>.codex/</code>.</span></div>
+        <div><b>Copilot</b><span>Hooks and reviewer in <code>~/.copilot/</code>, skills in <code>~/.agents/skills/</code>.</span></div>
+        <div><b>Worktrees</b><span>The gate also works in the ones you create later. Claude Code needs v2.1.211+ for this.</span></div>
+      </div>
+      <p><b>Limits:</b> there's no CI, and the gate only applies on your machine. Codex and Copilot get no project instructions unless there's an <code>AGENTS.md</code>. The README has <a href="https://github.com/danitome24/leash#personal-mode">all the limits and how to remove it</a>.</p>
     </section>
 
     <section id="working">

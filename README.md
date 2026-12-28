@@ -32,7 +32,8 @@ curl -fsSL https://raw.githubusercontent.com/danitome24/leash/main/install.sh | 
 
 `--agent` takes `claude`, `codex`, `copilot` or several of them (`--agent claude,codex`).
 Other options: `--ci github|gitlab|none` (detected from your git remote by default) and
-`--dir PATH`. It always installs the latest Leash from `main`.
+`--dir PATH`. It always installs the latest Leash from `main`. If your team doesn't want Leash,
+add `--personal` to [install it only for you](#personal-mode).
 
 The installer never overwrites anything. If a file already exists, it leaves it alone and
 tells you. If your agent's config file already exists (`.claude/settings.json`,
@@ -57,6 +58,52 @@ Then make it yours (about 10 minutes):
 starts in [auto mode](#auto-mode)). Older versions work too.
 
 Leash doesn't update itself: once installed, every file is yours.
+
+## Personal mode
+
+Use Leash in a project without installing it for the whole team:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/danitome24/leash/main/install.sh | bash -s -- --agent claude --personal
+```
+
+Nothing shows up in `git status`: what goes inside the repo is hidden with `.git/info/exclude`,
+and your project's `.gitignore` doesn't change. Then put your commands in `.leash/check.sh`
+yourself. As in a normal install, it fails until you do and the agent can't edit it.
+
+| | Where it goes |
+|---|---|
+| Verification | `.leash/check.sh` and `.leash/format.sh`. If the project has its own `scripts/check.sh` or `scripts/format.sh`, the gate runs that one instead |
+| Instructions | An existing `AGENTS.md` is left as it is. Without one, they go in `CLAUDE.local.md` (only Claude Code reads it) |
+| Claude Code | Gate and blocked commands in `.claude/settings.local.json`. Skills and reviewer in `~/.claude/` |
+| Codex | Hooks and reviewer in `~/.codex/`, skills in `~/.agents/skills/`. `config.toml` and `leash.rules` in the repo's `.codex/` |
+| GitHub Copilot | Hooks and reviewer in `~/.copilot/`, skills in `~/.agents/skills/` |
+
+The Codex and Copilot hooks in your home folder do nothing in projects without a personal Leash.
+The skills and the reviewer are available in all your projects. If you already have one with the
+same name, yours stays and Leash's isn't installed.
+
+**Worktrees:** the gate also works in the ones you create later. Everything stays in the main
+checkout, the hooks find it there, and the check runs on the worktree's code. Claude Code needs
+v2.1.211+ for this. `CLAUDE.local.md` reaches the worktrees that `claude --worktree` creates; if
+you create one somewhere else, copy the file to it.
+
+**Limits:**
+
+- **No CI, and the gate only applies on your machine.** Nothing checks your teammates' changes, or
+  yours if you push without the agent.
+- **Codex:** at user level, `config.toml` and `leash.rules` would change all your projects, so they
+  stay in the main checkout. Don't count on them in other worktrees: there, `guard.sh` blocks the
+  same commands, once you approve the hooks with `/hooks`.
+- **Codex and Copilot instructions:** neither reads a personal file for a single project. Without an
+  `AGENTS.md` they get the gate and the skills, but no project instructions.
+- **Windows:** Claude Code doesn't share `.claude/settings.local.json` between worktrees there, so
+  the gate only works in the main checkout.
+
+To remove it, delete `.leash/`, `CLAUDE.local.md`, `.claude/settings.local.json` (or only Leash's
+part), the two files in `.codex/` and the Leash lines in `.git/info/exclude`. Do this too before
+installing Leash for the whole team, or git will keep hiding `.leash/`. What's in your home folder
+is shared by all your projects: delete it when no project uses a personal Leash.
 
 ## How you work with it
 
@@ -147,7 +194,7 @@ Lost work or a merged PR can't.
 | Losing uncommitted work: `git reset --hard`, `git checkout -- …`, `git restore`, `git clean`, `git stash drop`, `rm -rf` / `rm -fr` | yes | yes | yes |
 | Merging a PR: `gh pr merge`, `gh api …/merge` | yes | yes | yes |
 | Reading `.env` and `.env.*`, in any folder | yes | yes | from the shell and MCP tools |
-| Editing the gate: `.leash/hooks/`, `scripts/check.sh` and `.claude/settings*.json` | yes | yes, plus `.github/hooks/` and `.codex/` settings | yes, plus `.github/hooks/` and `.codex/` settings |
+| Editing the gate: `.leash/hooks/`, `scripts/check.sh` (`.leash/check.sh` in personal mode) and `.claude/settings*.json` | yes | yes, plus `.github/hooks/` and `.codex/` settings | yes, plus `.github/hooks/` and `.codex/` settings |
 | Force pushes | only in auto mode, unless you ask for one | yes | yes |
 
 These rules stop mistakes, not a determined bypass. What they can't block:
@@ -212,7 +259,7 @@ You don't need everything on day one:
 ```
 .agents/      skills and the reviewer source (installed as is)
 .leash/hooks/ verify.sh and guard.sh (installed as is)
-adapters/     per-agent config: claude/, copilot/, codex/
+adapters/     per-agent config: claude/, copilot/, codex/; personal.sh adapts it for --personal
 template/     project files copied once: AGENTS.md, scripts/, docs/, ci/
 install.sh    the installer
 site/         the landing page (deployed to GitHub Pages)
