@@ -13,7 +13,7 @@ user names another one), including commits and uncommitted changes.
 3. Give it as context:
    - The issue it implements: the number the branch name starts with (`<n>-<slug>`).
      Read it with `gh issue view <n>`. If the branch has no number, ask the user.
-   - The risk level from the approved plan.
+   - The risk level from the plan.
    - Don't pass it your reasoning or justifications, because it has to judge the code on its own.
 
 When it finishes:
