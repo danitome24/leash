@@ -99,6 +99,11 @@ printf '%s' "$out" | grep -q '^{"decision":"block","reason":"Verification' || fa
 if command -v python3 >/dev/null; then
   printf '%s' "$out" | python3 -c 'import json,sys; json.load(sys.stdin)' 2>/dev/null || fail "invalid JSON: $out"
 fi
+# No writable temp folder: it can't count attempts, so it warns and lets the agent stop.
+out="$(echo "{\"session_id\":\"test-$$\",\"cwd\":\"$d\"}" | TMPDIR="$work/missing" bash "$d/.leash/hooks/verify.sh" 2>"$work/err.log")" \
+  || fail "failed without a temp folder"
+[ -z "$out" ] || fail "blocked without being able to count attempts: $out"
+grep -q "can't count attempts" "$work/err.log" || fail "no warning: $(cat "$work/err.log")"
 printf '#!/usr/bin/env bash\nexit 0\n' > "$d/scripts/check.sh"
 out="$(echo "{\"session_id\":\"test-$$\",\"cwd\":\"$d\"}" | bash "$d/.leash/hooks/verify.sh")"
 [ -z "$out" ] || fail "passing check still printed: $out"
