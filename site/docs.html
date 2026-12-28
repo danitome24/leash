@@ -92,7 +92,7 @@
         <li><b>Sign in to the GitHub CLI</b> with <code>gh auth login</code>. The <code>pr</code> and <code>review</code> skills use it.</li>
         <li><b>Codex only:</b> open Codex in the project, trust it, and approve the Leash hooks with <code>/hooks</code>. Codex ignores <code>.codex/</code> until you do.</li>
       </ol>
-      <p><b>Requirements:</b> <code>bash</code>, <code>git</code>, <code>curl</code> and <code>gh</code>. Claude Code v2.1.83+ (for auto mode). Leash doesn't update itself: once installed, every file is yours.</p>
+      <p><b>Requirements:</b> <code>bash</code>, <code>git</code>, <code>curl</code> and <code>gh</code>. With Claude Code, v2.1.283+ is recommended: it <a href="#modes">starts sessions in auto mode</a>. Leash doesn't update itself: once installed, every file is yours.</p>
     </section>
 
     <section id="working">
@@ -100,11 +100,16 @@
       <ol>
         <li><b>Write an issue.</b> What, why and acceptance criteria.</li>
         <li><b>Start a session for it</b>, ideally in its own worktree so several issues can run in parallel. With Claude Code: <code>claude --worktree 42-login-oauth</code>. With other agents: <code>git worktree add ../myproject-42 -b 42-login-oauth</code> and start it there. Then: <em>"work on #42"</em>.</li>
-        <li><b>Approve the plan.</b> Start in plan mode (Claude Code does by default; in Codex and Copilot use <code>/plan</code>). The agent reads the issue and the docs and proposes a plan with a risk level. If the work is too big for one session, it proposes how to split the issue.</li>
+        <li><b>Approve the plan, if the issue needs one.</b> Use plan mode when the approach isn't obvious or the risk is medium or high, and skip it for small changes. Start Claude Code with <code>--permission-mode plan</code>, or use <code>/plan</code> in Codex and Copilot. The agent reads the issue and the docs, proposes a plan with a risk level, and starts editing once you approve it. If the work is too big for one session, it proposes how to split the issue.</li>
         <li><b>Let it run</b>, behind the <a href="#stop-gate">Stop gate</a>.</li>
         <li><b>Review by risk.</b> Read the tests first.</li>
         <li><b>Ship it with the <code>pr</code> skill.</b> It checks the Definition of Done, suggests a title and body, and opens the PR with <code>Closes #42</code>. A human always merges.</li>
       </ol>
+      <h3 id="modes">Auto mode and plan mode in Claude Code</h3>
+      <p>Leash doesn't set a permission mode, so sessions start in the one Claude Code picks.</p>
+      <p><b>Auto mode</b> fits this workflow best: a classifier reviews risky actions, so you don't approve each step. Sessions in a terminal or in VS Code start in it with v2.1.283+, unless your settings say otherwise. If yours don't, press <code>shift+tab</code> until the status bar says so, start with <code>claude --permission-mode auto</code>, or check <code>permissions.defaultMode</code> in your own <code>~/.claude/settings.json</code>. A project's settings can't turn it on.</p>
+      <p><b>Plan mode</b> is for when you want to approve the approach first. Start with <code>claude --permission-mode plan</code>, press <code>shift+tab</code> until the status bar says so, or put <code>/plan</code> before your prompt. In v2.1.346+, <code>/plan</code> can open a sidebar where the agent <b>can edit while it plans</b>, so prefer the flag.</p>
+      <p>The README covers <a href="https://github.com/danitome24/leash#auto-mode-and-plan-mode">requirements and optional rules for the classifier</a>.</p>
     </section>
 
     <section id="stop-gate">
@@ -131,7 +136,7 @@
         <div><b>Merge a PR</b><span><code>gh pr merge</code>, <code>gh api …/merge</code></span></div>
         <div><b>Read secrets</b><span><code>.env</code> and <code>.env.*</code>, in any folder</span></div>
         <div><b>Edit the gate</b><span><code>.leash/hooks/</code>, <code>scripts/check.sh</code> and the agents' settings</span></div>
-        <div><b>Force push</b><span>In Codex and Copilot. Claude Code's auto mode already blocks it unless you ask for one.</span></div>
+        <div><b>Force push</b><span>In Codex and Copilot. In Claude Code only <a href="#modes">auto mode</a> blocks it, unless you ask for one. The manual and accept-edits modes ask you first.</span></div>
       </div>
       <p>These rules stop mistakes, not a determined bypass: a script that does the same thing gets through. In Codex, part of them only works once you approve the hooks with <code>/hooks</code>. The README lists <a href="https://github.com/danitome24/leash#blocked-commands">what each agent can't block</a>.</p>
       <h3>Changing <code>scripts/check.sh</code></h3>

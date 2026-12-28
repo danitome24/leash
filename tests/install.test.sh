@@ -20,6 +20,7 @@ assert_file() { [ -f "$1/$2" ] || fail "missing $2"; }
 assert_no_file() { [ ! -e "$1/$2" ] || fail "unexpected $2"; }
 assert_link() { [ -L "$1/$2" ] && [ -f "$1/$2/SKILL.md" ] || fail "$2 is not a working symlink"; }
 assert_contains() { grep -q -- "$3" "$1/$2" || fail "$2 does not contain: $3"; }
+assert_not_contains() { ! grep -q -- "$3" "$1/$2" || fail "$2 contains: $3"; }
 assert_output() { grep -q -- "$1" "$work/out.log" || fail "output does not contain: $1"; }
 test_case() { current="$1"; echo "• $1"; }
 
@@ -33,6 +34,7 @@ for s in pr review docs-sync; do assert_link "$d" ".claude/skills/$s"; done
 assert_contains "$d" .claude/agents/reviewer.md "tools: Read, Grep, Glob, Bash"
 assert_contains "$d" .claude/agents/reviewer.md "Review order:"
 assert_contains "$d" .gitignore "--- Leash ---"
+assert_not_contains "$d" .claude/settings.json "defaultMode"
 assert_no_file "$d" .codex
 assert_no_file "$d" .github/hooks
 [ -x "$d/.leash/hooks/verify.sh" ] || fail "verify.sh is not executable"
@@ -267,6 +269,16 @@ for out in "$(codex_guard Bash 'git checkout HEAD -- .')" "$(codex_guard Bash 'g
 done
 assert_allowed "$(codex_guard Bash 'bash scripts/check.sh')" "bash scripts/check.sh"
 assert_allowed "$(codex_guard apply_patch "${patch//%s/src/app.js}")" "patch src/app.js"
+
+test_case "the README's autoMode example keeps the built-in rules"
+if command -v python3 >/dev/null; then
+  python3 - "$root/README.md" <<'EOF' || fail "an autoMode list is invalid or has no \$defaults"
+import json, re, sys
+blocks = [json.loads(b) for b in re.findall(r"```json\n(.*?)```", open(sys.argv[1]).read(), re.S)]
+lists = [l for b in blocks for l in b.get("autoMode", {}).values()]
+sys.exit(0 if lists and all("$defaults" in l for l in lists) else 1)
+EOF
+fi
 
 test_case "the Claude and Codex adapters block the same things"
 for rule in 'Edit(/.leash/hooks/\*\*)' 'Edit(/.claude/settings\*.json)' 'Edit(/scripts/check.sh)' \
