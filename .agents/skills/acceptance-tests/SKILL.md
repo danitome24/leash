@@ -1,13 +1,13 @@
 ---
 name: acceptance-tests
-description: Draft the acceptance tests for an issue before implementing it, show which fail today and stop for review. Use after the plan is approved and before writing code, or when a test in tests/acceptance/ looks wrong.
+description: Draft the acceptance tests for an issue before implementing it, show which fail today and stop for review. Use after writing the plan and before writing code, or when a test in tests/acceptance/ looks wrong.
 ---
 
 Write the tests that will say the issue is done. Only a human changes `tests/acceptance/`: you
 write drafts in `tests/acceptance-draft/`, which git ignores, and the user moves them.
 
 ## Before implementing
-1. Read the issue, the approved plan and the tests already in `tests/acceptance/`.
+1. Read the issue, your plan and the tests already in `tests/acceptance/`.
 2. Run `git status --short`. If there are uncommitted changes, tell the user and stop: the Stop
    hook only lets you stop with failing drafts while there is nothing else to verify.
 3. Ask yourself what could look right and still be wrong, and write a test for that. Rules:

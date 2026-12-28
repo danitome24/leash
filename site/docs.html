@@ -93,7 +93,7 @@
         <li><b>Sign in to the GitHub CLI</b> with <code>gh auth login</code>. The <code>pr</code> and <code>review</code> skills use it.</li>
         <li><b>Codex only:</b> open Codex in the project, trust it, and approve the Leash hooks with <code>/hooks</code>. Codex ignores <code>.codex/</code> until you do.</li>
       </ol>
-      <p><b>Requirements:</b> <code>bash</code>, <code>git</code>, <code>curl</code> and <code>gh</code>. Claude Code v2.1.83+ (for auto mode). Leash doesn't update itself: once installed, every file is yours.</p>
+      <p><b>Requirements:</b> <code>bash</code>, <code>git</code>, <code>curl</code> and <code>gh</code>. Claude Code v2.1.283+ (it starts in <a href="https://github.com/danitome24/leash#auto-mode">auto mode</a>). Older versions work too. Leash doesn't update itself: once installed, every file is yours.</p>
     </section>
 
     <section id="working">
@@ -102,7 +102,7 @@
       <ol>
         <li><b>Write an issue.</b> What, why and acceptance criteria.</li>
         <li><b>Start a session for it</b>, ideally in its own worktree so several issues can run in parallel. With Claude Code: <code>claude --worktree 42-login-oauth</code>. With other agents: <code>git worktree add ../myproject-42 -b 42-login-oauth</code> and start it there. Then: <em>"work on #42"</em>.</li>
-        <li><b>Approve the plan.</b> Start in plan mode (Claude Code does by default; in Codex and Copilot use <code>/plan</code>). The agent reads the issue and the docs and proposes a plan with a risk level. If the work is too big for one session, it proposes how to split the issue.</li>
+        <li><b>The agent plans.</b> It reads the issue and the docs and writes a short plan with a risk level before it edits. If the work is too big for one session, it proposes how to split the issue.</li>
         <li><b>Approve the acceptance tests.</b> The agent drafts the few tests that say the issue is done, shows which fail today and stops. You move them to <code>tests/acceptance/</code>, where <a href="#acceptance">it can't edit them</a>.</li>
         <li><b>Let it run</b>, behind the <a href="#stop-gate">Stop gate</a>.</li>
         <li><b>Review by risk.</b> Read the tests first.</li>
@@ -145,7 +145,7 @@ git add tests/acceptance &amp;&amp; git commit -m "test: acceptance tests for #4
         <div><b>Read secrets</b><span><code>.env</code> and <code>.env.*</code>, in any folder</span></div>
         <div><b>Edit the gate</b><span><code>.leash/hooks/</code>, <code>scripts/check.sh</code> and the agents' settings</span></div>
         <div><b>Change approved tests</b><span><code>tests/acceptance/</code>: it can read and run them, and <a href="#acceptance">propose changes</a></span></div>
-        <div><b>Force push</b><span>In Codex and Copilot. Claude Code's auto mode already blocks it unless you ask for one.</span></div>
+        <div><b>Force push</b><span>In Codex and Copilot. In Claude Code only auto mode blocks it, unless you ask for one.</span></div>
       </div>
       <p>These rules stop mistakes, not a determined bypass: a script that does the same thing gets through. In Codex, part of them only works once you approve the hooks with <code>/hooks</code>. The README lists <a href="https://github.com/danitome24/leash#blocked-commands">what each agent can't block</a>.</p>
       <h3>Changing <code>scripts/check.sh</code></h3>
