@@ -91,7 +91,7 @@ Issue  →  Plan  →  Implement  →  Review  →  PR  →  You merge
 |---|---|
 | `review` | A reviewer subagent with a clean context reviews the branch against its issue. You see its report, plus the agent's opinion on each finding. |
 | `pr` | Checks the Definition of Done, proposes the PR, then commits, pushes and opens it. Only runs when you ask for it. |
-| `docs-sync` | Finds docs that no longer match the code. Run it weekly or before a release. |
+| `docs-sync` | Finds docs that no longer match the code. Run it weekly or before a release, and [when the model or Claude Code changes](#when-the-model-or-claude-code-changes). |
 
 Call them as `/review` in Claude Code and Copilot, or `$review` in Codex.
 
@@ -187,6 +187,21 @@ You don't need everything on day one:
 3. `pr`, once writing PR descriptions gets tedious.
 4. `review`, once review becomes your bottleneck.
 5. `docs-sync`, once `docs/` starts growing.
+
+### When the model or Claude Code changes
+
+Instructions written for an older model become noise, and old "Yes, and don't ask again" answers
+keep skipping checks. So when your agent moves to a new model, or after a big Claude Code update,
+ask it to run `docs-sync` and say what changed. In Claude Code, that covers:
+
+| Audit | What it reviews | Who runs it |
+|---|---|---|
+| `/doctor prompt-audit` (v2.1.283+) | Outdated or conflicting instructions in `AGENTS.md`, `CLAUDE.md` and the skills | You type it in the session |
+| Allow rules in `.claude/settings.local.json` | Approvals that are too broad or no longer used | The agent lists them; you remove them in `/permissions`, because it can't edit that file |
+| `claude auto-mode critique` | Your custom `autoMode` rules, if you have any. It doesn't look at allow rules | The agent, or you in a terminal |
+
+In Codex and Copilot, the agent reviews the instructions itself and lists the approvals you saved
+in `~/.codex/rules/default.rules` or `~/.copilot/permissions-config.json`.
 
 ## Developing Leash
 
