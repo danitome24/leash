@@ -88,11 +88,11 @@
       <h3>Make it yours (about 10 minutes)</h3>
       <ol>
         <li><b>Tell it how to verify your project.</b> Open <code>scripts/check.sh</code> in your editor and put your test, typecheck and lint commands in it. Do it yourself: the agent <a href="#blocked">can't edit this file</a>. Your formatter goes in <code>scripts/format.sh</code>. Examples for Node, Python and Go are already in both. <b>Until you do this, the check fails on purpose:</b> the <a href="#stop-gate">Stop gate</a> blocks the agent and CI is red, because nothing is being verified.</li>
-        <li><b>Describe your project.</b> Fill in <code>AGENTS.md</code>: what the project is, the repo map, the commands. Already have one? Ask the agent to convert it.</li>
+        <li><b>Describe your project.</b> Fill in <code>AGENTS.md</code>: what the project is, the commands and what the agent can't see in the code. Already have one? Ask the agent to convert it.</li>
         <li><b>Sign in to the GitHub CLI</b> with <code>gh auth login</code>. The <code>pr</code> and <code>review</code> skills use it.</li>
         <li><b>Codex only:</b> open Codex in the project, trust it, and approve the Leash hooks with <code>/hooks</code>. Codex ignores <code>.codex/</code> until you do.</li>
       </ol>
-      <p><b>Requirements:</b> <code>bash</code>, <code>git</code>, <code>curl</code> and <code>gh</code>. Claude Code v2.1.83+ (for auto mode). Leash doesn't update itself: once installed, every file is yours.</p>
+      <p><b>Requirements:</b> <code>bash</code>, <code>git</code>, <code>curl</code> and <code>gh</code>. Claude Code v2.1.283+ (it starts in <a href="https://github.com/danitome24/leash#auto-mode">auto mode</a>). Older versions work too. Leash doesn't update itself: once installed, every file is yours.</p>
     </section>
 
     <section id="working">
@@ -100,7 +100,7 @@
       <ol>
         <li><b>Write an issue.</b> What, why and acceptance criteria.</li>
         <li><b>Start a session for it</b>, ideally in its own worktree so several issues can run in parallel. With Claude Code: <code>claude --worktree 42-login-oauth</code>. With other agents: <code>git worktree add ../myproject-42 -b 42-login-oauth</code> and start it there. Then: <em>"work on #42"</em>.</li>
-        <li><b>Approve the plan.</b> Start in plan mode (Claude Code does by default; in Codex and Copilot use <code>/plan</code>). The agent reads the issue and the docs and proposes a plan with a risk level. If the work is too big for one session, it proposes how to split the issue.</li>
+        <li><b>The agent plans.</b> It reads the issue and the docs and writes a short plan with a risk level before it edits. If the work is too big for one session, it proposes how to split the issue.</li>
         <li><b>Let it run</b>, behind the <a href="#stop-gate">Stop gate</a>.</li>
         <li><b>Review by risk.</b> Read the tests first.</li>
         <li><b>Ship it with the <code>pr</code> skill.</b> It checks the Definition of Done, suggests a title and body, and opens the PR with <code>Closes #42</code>. A human always merges.</li>
@@ -131,7 +131,7 @@
         <div><b>Merge a PR</b><span><code>gh pr merge</code>, <code>gh api …/merge</code></span></div>
         <div><b>Read secrets</b><span><code>.env</code> and <code>.env.*</code>, in any folder</span></div>
         <div><b>Edit the gate</b><span><code>.leash/hooks/</code>, <code>scripts/check.sh</code> and the agents' settings</span></div>
-        <div><b>Force push</b><span>In Codex and Copilot. Claude Code's auto mode already blocks it unless you ask for one.</span></div>
+        <div><b>Force push</b><span>In Codex and Copilot. In Claude Code only auto mode blocks it, unless you ask for one.</span></div>
       </div>
       <p>These rules stop mistakes, not a determined bypass: a script that does the same thing gets through. In Codex, part of them only works once you approve the hooks with <code>/hooks</code>. The README lists <a href="https://github.com/danitome24/leash#blocked-commands">what each agent can't block</a>.</p>
       <h3>Changing <code>scripts/check.sh</code></h3>
@@ -188,6 +188,8 @@
       <h2>The rules</h2>
       <ul class="rules" style="margin-top:20px">
         <li><b>AGENTS.md is an index, not an encyclopedia.</b><span>Under 100 lines. Anything longer than 2-3 lines goes in <code>docs/</code> and gets linked.</span></li>
+        <li><b>Only what the agent can't see in the code.</b><span>Exact commands, decisions and constraints. No folder maps: they go stale.</span></li>
+        <li><b>Goals and reasons, not steps in capitals.</b><span>Plain sentences that say why, so the agent knows when a rule doesn't apply.</span></li>
         <li><b>Gates over instructions.</b><span>If a machine can check it, automate it.</span></li>
         <li><b>Correct the same thing twice? Automate it.</b><span>If you can't, add one line to "Lessons learned" in <code>AGENTS.md</code>.</span></li>
         <li><b>One issue = one session = one PR.</b><span>No task files, no plan files, no agent memory between sessions.</span></li>

@@ -18,4 +18,4 @@ them in the body.
    Also propose, if any: an ADR in `docs/decisions/` for a structural decision, or one line
    for "Lessons learned" in `AGENTS.md` (better: a check that automates it).
 5. Wait for the user's choice. Then commit, push and `gh pr create`. Never merge: the user
-   does that.
+   does that, because a human has to approve what reaches the base branch.

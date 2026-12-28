@@ -8,6 +8,7 @@ cd "$(dirname "$0")/.."
 ran=0
 failed=()
 run() {
+  [ $# -gt 0 ] || { echo "✗ scripts/check.sh has a \"run\" with no command." >&2; exit 1; }
   ran=$((ran + 1))
   echo "▶ $*"
   "$@" && return
