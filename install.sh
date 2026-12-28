@@ -7,6 +7,7 @@
 #   --agent claude,codex,copilot   Agents to install for (required, comma-separated).
 #   --ci github|gitlab|none        CI to add. Default: detected from the git remote (github if unknown).
 #   --dir PATH                     Project to install into. Default: current directory.
+#   --personal                     Install only for you: nothing to commit, no CI (see README).
 #
 # Never overwrites anything. If a file already exists it's left as is and reported. If an
 # agent's config file already exists, Leash's version is written next to it as *.leash.* so
@@ -17,6 +18,7 @@ REPO="${LEASH_REPO:-danitome24/leash}"
 agents=""
 ci=""
 dest="."
+personal=""
 
 usage() { sed -n '2,14p' "${BASH_SOURCE[0]:-/dev/null}" 2>/dev/null | sed 's/^# \{0,1\}//'; }
 die() { echo "leash: $*" >&2; exit 1; }
@@ -26,6 +28,7 @@ while [ $# -gt 0 ]; do
     --agent|--agents) agents="${2:-}"; shift 2 ;;
     --ci) ci="${2:-}"; shift 2 ;;
     --dir) dest="${2:-}"; shift 2 ;;
+    --personal) personal=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) die "unknown option: $1 (see --help)" ;;
   esac
@@ -63,12 +66,31 @@ added=()
 skipped=()
 to_merge=()
 
+# Where a path goes: ~/... and /... as they are (only used by --personal), the rest inside dest.
+target_of() {
+  case "$1" in "~/"*) echo "$HOME/${1:2}" ;; /*) echo "$1" ;; *) echo "$dest/$1" ;; esac
+}
+
+# In personal mode, hide a repo path from git with .git/info/exclude.
+hide() {
+  local rel="$1"
+  [ -n "$personal" ] || return 0
+  case "$rel" in "~/"*|/*) return 0 ;; .leash/*) rel=".leash/" ;; esac
+  grep -qxF -- "/$rel" "$exclude" 2>/dev/null && return 0
+  mkdir -p "$(dirname "$exclude")"
+  if [ -s "$exclude" ] && [ -n "$(tail -c 1 "$exclude")" ]; then echo >> "$exclude"; fi
+  grep -qxF -- "# --- Leash (personal mode) ---" "$exclude" 2>/dev/null || echo "# --- Leash (personal mode) ---" >> "$exclude"
+  echo "/$rel" >> "$exclude"
+}
+
 # Copy one file to dest/rel unless something is already there.
 put() {
-  local from="$1" rel="$2" target="$dest/$2"
+  local from="$1" rel="$2" target
+  target="$(target_of "$rel")"
   if [ -e "$target" ] || [ -L "$target" ]; then
     skipped+=("$rel")
   else
+    hide "$rel"
     mkdir -p "$(dirname "$target")"
     cp "$from" "$target"
     added+=("$rel")
@@ -77,10 +99,12 @@ put() {
 
 # Write generated content (stdin) to dest/rel unless something is already there.
 put_content() {
-  local rel="$1" target="$dest/$1"
+  local rel="$1" target
+  target="$(target_of "$rel")"
   if [ -e "$target" ] || [ -L "$target" ]; then
     skipped+=("$rel"); cat >/dev/null
   else
+    hide "$rel"
     mkdir -p "$(dirname "$target")"
     cat > "$target"
     added+=("$rel")
@@ -90,10 +114,11 @@ put_content() {
 # Agent config that the project may already have: if it exists, write Leash's version next
 # to it (settings.json → settings.leash.json) for the user to merge.
 put_config() {
-  local from="$1" rel="$2"
-  if [ -e "$dest/$rel" ] && cmp -s "$from" "$dest/$rel"; then
+  local from="$1" rel="$2" target
+  target="$(target_of "$rel")"
+  if [ -e "$target" ] && cmp -s "$from" "$target"; then
     skipped+=("$rel")
-  elif [ -e "$dest/$rel" ]; then
+  elif [ -e "$target" ]; then
     local leash_rel="${rel%.*}.leash.${rel##*.}"
     put "$from" "$leash_rel"
     to_merge+=("$leash_rel → $rel")
@@ -131,6 +156,32 @@ reviewer_toml() {
   reviewer_body
   printf "'''\n"
 }
+
+# --- Report -------------------------------------------------------------------------------
+report() {
+  if [ ${#added[@]} -gt 0 ]; then printf '  + %s\n' "${added[@]}"; fi
+
+  if [ ${#skipped[@]} -gt 0 ]; then
+    echo
+    echo "Already existed (left untouched):"
+    printf '  = %s\n' "${skipped[@]}"
+  fi
+
+  if [ ${#to_merge[@]} -gt 0 ]; then
+    echo
+    echo "⚠️  These config files already existed. Leash's version was written next to them."
+    echo "   The Stop gate is NOT active until you merge them:"
+    printf '     %s\n' "${to_merge[@]}"
+    echo "   You can ask your agent: \"Merge each *.leash.* file listed above into the file it"
+    echo "   points to, keeping my existing settings.\" Then delete the *.leash.* files yourself:"
+    echo "   once merged, the agent can't touch its own settings."
+  fi
+}
+
+if [ -n "$personal" ]; then
+  . "$src/adapters/personal.sh"
+  exit 0
+fi
 
 # --- Common: project files, skills, reviewer source, hooks --------------------------------
 while IFS= read -r -d '' file; do
@@ -195,24 +246,7 @@ fi
 
 chmod +x "$dest/scripts/"*.sh "$dest/.leash/hooks/"*.sh 2>/dev/null || true
 
-# --- Report -------------------------------------------------------------------------------
-if [ ${#added[@]} -gt 0 ]; then printf '  + %s\n' "${added[@]}"; fi
-
-if [ ${#skipped[@]} -gt 0 ]; then
-  echo
-  echo "Already existed (left untouched):"
-  printf '  = %s\n' "${skipped[@]}"
-fi
-
-if [ ${#to_merge[@]} -gt 0 ]; then
-  echo
-  echo "⚠️  These config files already existed. Leash's version was written next to them."
-  echo "   The Stop gate is NOT active until you merge them:"
-  printf '     %s\n' "${to_merge[@]}"
-  echo "   You can ask your agent: \"Merge each *.leash.* file listed above into the file it"
-  echo "   points to, keeping my existing settings.\" Then delete the *.leash.* files yourself:"
-  echo "   once merged, the agent can't touch its own settings."
-fi
+report
 
 echo
 echo "Next steps:"
