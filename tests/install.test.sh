@@ -90,7 +90,7 @@ install --agent claude,codex,copilot --ci github --dir "$d" || fail "install fai
 assert_file "$d" .github/CODEOWNERS
 assert_file "$d" REVIEW.md
 assert_no_file "$d" ci
-for path in /.github/ /.claude/ /.leash/ /scripts/check.sh /tests/acceptance/ package.json pyproject.toml go.mod; do
+for path in /.github/ /.claude/ /.leash/ /scripts/check.sh package.json pyproject.toml go.mod; do
   assert_contains "$d" .github/CODEOWNERS "^$path  *@<OWNER>\$"
 done
 # "<" can't be part of a GitHub name, so an unedited file can't point to anyone's account.

@@ -16,9 +16,6 @@
 /.leash/             @<OWNER>
 /scripts/check.sh    @<OWNER>
 
-# Tests that say what the product must do
-/tests/acceptance/   @<OWNER>
-
 # Dependencies, in any folder. Keep your stack's and add what's missing.
 package.json         @<OWNER>
 package-lock.json    @<OWNER>
