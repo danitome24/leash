@@ -210,13 +210,14 @@ if [ ${#to_merge[@]} -gt 0 ]; then
   echo "   The Stop gate is NOT active until you merge them:"
   printf '     %s\n' "${to_merge[@]}"
   echo "   You can ask your agent: \"Merge each *.leash.* file listed above into the file it"
-  echo "   points to, keeping my existing settings, then delete the *.leash.* file.\""
+  echo "   points to, keeping my existing settings.\" Then delete the *.leash.* files yourself:"
+  echo "   once merged, the agent can't touch its own settings."
 fi
 
 echo
 echo "Next steps:"
-echo "  1. Put your test, typecheck and lint commands in scripts/check.sh, and your formatter"
-echo "     in scripts/format.sh."
+echo "  1. Put your test, typecheck and lint commands in scripts/check.sh yourself (the agent"
+echo "     can't edit it), and your formatter in scripts/format.sh."
 echo "  2. Fill in AGENTS.md (or ask the agent to convert your existing one to this format)."
 echo "  3. Sign in to the GitHub CLI (gh auth login): the pr and review skills use it."
 if has_agent codex; then

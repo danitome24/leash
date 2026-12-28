@@ -61,6 +61,7 @@
     <a href="#install">Install</a>
     <a href="#working">Working on an issue</a>
     <a href="#stop-gate">The Stop gate</a>
+    <a href="#blocked">Blocked commands</a>
     <a href="#review">Review by risk</a>
     <a href="#skills">Skills</a>
     <a href="#installed">What gets installed</a>
@@ -82,11 +83,11 @@
         <div><b><code>--ci</code></b><span><code>github</code>, <code>gitlab</code> or <code>none</code>. Detected from your git remote by default.</span></div>
         <div><b><code>--dir</code></b><span>Project to install into. Defaults to the current folder.</span></div>
       </div>
-      <p>The installer <b>never overwrites anything</b>. If a file already exists it leaves it alone and tells you. If your agent's config file already exists (<code>.claude/settings.json</code>, <code>.codex/hooks.json</code>, <code>.codex/config.toml</code>), Leash's version is written next to it as <code>*.leash.*</code> for you (or your agent) to merge. <b>The Stop gate isn't active until you do.</b></p>
+      <p>The installer <b>never overwrites anything</b>. If a file already exists it leaves it alone and tells you. If your agent's config file already exists (<code>.claude/settings.json</code>, <code>.codex/hooks.json</code>, <code>.codex/config.toml</code>), Leash's version is written next to it as <code>*.leash.*</code> for you (or your agent) to merge. <b>The Stop gate isn't active until you do.</b> Once it is, the agent can't edit those files, so later merges are yours to do.</p>
 
       <h3>Make it yours (about 10 minutes)</h3>
       <ol>
-        <li><b>Tell it how to verify your project.</b> Put your test, typecheck and lint commands in <code>scripts/check.sh</code> and your formatter in <code>scripts/format.sh</code>. Examples for Node, Python and Go are already there.</li>
+        <li><b>Tell it how to verify your project.</b> Open <code>scripts/check.sh</code> in your editor and put your test, typecheck and lint commands in it. Do it yourself: the agent <a href="#blocked">can't edit this file</a>. Your formatter goes in <code>scripts/format.sh</code>. Examples for Node, Python and Go are already in both.</li>
         <li><b>Describe your project.</b> Fill in <code>AGENTS.md</code>: what the project is, the repo map, the commands. Already have one? Ask the agent to convert it.</li>
         <li><b>Sign in to the GitHub CLI</b> with <code>gh auth login</code>. The <code>pr</code> and <code>review</code> skills use it.</li>
         <li><b>Codex only:</b> open Codex in the project, trust it, and approve the Leash hooks with <code>/hooks</code>. Codex ignores <code>.codex/</code> until you do.</li>
@@ -113,13 +114,28 @@
         <li><span class="n">1</span><span><b>The agent tries to stop.</b> Changed files get formatted and <code>scripts/check.sh</code> runs.</span></li>
         <li><span class="n">2</span><span><b>It fails?</b> The agent gets the output and can't stop. It keeps fixing.</span></li>
         <li><span class="n">3</span><span><b>Three failed attempts</b> and it hands control back to you instead of looping forever.</span></li>
-        <li><span class="n">4</span><span><b>Dangerous commands stay blocked</b> the whole time.</span></li>
+        <li><span class="n">4</span><span><b><a href="#blocked">Dangerous commands</a> stay blocked</b> the whole time, and so does editing the gate.</span></li>
       </ul>
       <div class="term" aria-label="Example session: the Stop gate blocks the agent until checks pass">
         <div class="term-bar"><i></i><i></i><i></i><span>~/myproject · 42-login-oauth</span></div>
         <div class="term-body" id="term"></div>
       </div>
       <button class="replay" id="replay">↻ replay</button>
+    </section>
+
+    <section id="blocked">
+      <h2>Blocked commands</h2>
+      <p>If the agent gets it wrong once, can you undo it? Bad code can be reverted. Lost work or a merged PR can't, so the agent can't do any of this:</p>
+      <div class="defs">
+        <div><b>Lose uncommitted work</b><span><code>git reset --hard</code>, <code>git checkout -- …</code>, <code>git restore</code>, <code>git clean</code>, <code>git stash drop</code>, <code>rm -rf</code></span></div>
+        <div><b>Merge a PR</b><span><code>gh pr merge</code>, <code>gh api …/merge</code></span></div>
+        <div><b>Read secrets</b><span><code>.env</code> and <code>.env.*</code>, in any folder</span></div>
+        <div><b>Edit the gate</b><span><code>.leash/hooks/</code>, <code>scripts/check.sh</code> and the agents' settings</span></div>
+        <div><b>Force push</b><span>In Codex and Copilot. Claude Code's auto mode already blocks it unless you ask for one.</span></div>
+      </div>
+      <p>These rules stop mistakes, not a determined bypass: a script that does the same thing gets through. In Codex, part of them only works once you approve the hooks with <code>/hooks</code>. The README lists <a href="https://github.com/danitome24/leash#blocked-commands">what each agent can't block</a>.</p>
+      <h3>Changing <code>scripts/check.sh</code></h3>
+      <p>It decides when the agent is done, so only you edit it. <b>The first time</b>, add your commands in your editor right after installing, delete the two "not configured" lines at the end, run it and commit it. <b>Later</b>, ask the agent which lines to change: it can read and run the file, but you make the edit.</p>
     </section>
 
     <section id="review">
@@ -158,10 +174,10 @@
           <ul><li><code>CLAUDE.md</code> → <code>@AGENTS.md</code></li><li><code>.claude/settings.json</code>: gate and <code>permissions.deny</code></li><li><code>.claude/skills/</code>: one symlink per skill</li><li><code>.claude/agents/reviewer.md</code></li></ul>
         </div>
         <div class="adapter"><h4>Codex</h4>
-          <ul><li>reads <code>AGENTS.md</code> and <code>.agents/skills/</code></li><li><code>.codex/hooks.json</code> and <code>config.toml</code></li><li><code>.codex/rules/leash.rules</code></li><li><code>.codex/agents/reviewer.toml</code></li></ul>
+          <ul><li>reads <code>AGENTS.md</code> and <code>.agents/skills/</code></li><li><code>.codex/hooks.json</code> and <code>config.toml</code></li><li><code>.codex/rules/leash.rules</code> and <code>.leash/hooks/guard.sh</code>: blocked commands</li><li><code>.codex/agents/reviewer.toml</code></li></ul>
         </div>
         <div class="adapter"><h4>GitHub Copilot</h4>
-          <ul><li>reads <code>AGENTS.md</code> and <code>.agents/skills/</code></li><li><code>.github/hooks/leash.json</code></li><li><code>.leash/hooks/guard.sh</code></li><li><code>.github/agents/reviewer.agent.md</code></li></ul>
+          <ul><li>reads <code>AGENTS.md</code> and <code>.agents/skills/</code></li><li><code>.github/hooks/leash.json</code></li><li><code>.leash/hooks/guard.sh</code>: blocked commands</li><li><code>.github/agents/reviewer.agent.md</code></li></ul>
         </div>
       </div>
       <p>The per-agent reviewer files are generated from <code>.agents/agents/reviewer.md</code> at install time. If you change the source later, copy the change over (or delete them and run the installer again).</p>
