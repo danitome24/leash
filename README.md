@@ -54,7 +54,7 @@ Then make it yours (about 10 minutes):
    `/hooks`. Codex ignores `.codex/` until you do.
 
 **Requirements:** `bash`, `git`, `curl` and `gh`. Claude Code v2.1.283+ (it
-starts in [auto mode](#auto-mode-and-plan-mode)). Older versions work too.
+starts in [auto mode](#auto-mode)). Older versions work too.
 
 Leash doesn't update itself: once installed, every file is yours.
 
@@ -76,8 +76,7 @@ Issue  →  Plan  →  Implement  →  Review  →  PR  →  You merge
    agent: *"work on #42"*.
 3. **The agent plans.** It reads the issue and the docs and writes a short plan with a **risk
    level** before it edits. If the work is too big for one session, it proposes how to split the
-   issue. To approve the plan first, start in plan mode (`claude --permission-mode plan`; in
-   Codex and Copilot, `/plan`).
+   issue.
 4. **Let it run.** When the agent tries to stop, the changed files get formatted and
    `scripts/check.sh` runs every check and lists the ones that failed. While any fails, the agent
    can't stop (after 3 failed attempts it stops and hands control back to you). Dangerous
@@ -86,15 +85,15 @@ Issue  →  Plan  →  Implement  →  Review  →  PR  →  You merge
 6. **Ship it with the `pr` skill.** It checks the Definition of Done, suggests a title and
    body and opens the PR with `Closes #42`. A human always merges.
 
-### Auto mode and plan mode
+### Auto mode
 
 In Claude Code, Leash doesn't set a permission mode. With v2.1.283+, sessions in a terminal or VS
 Code start in **auto mode**, where a classifier reviews risky actions instead of asking you, unless
 your own settings say otherwise. To switch, press `shift+tab` or start with
 `claude --permission-mode auto`.
 
-For **plan mode**, use `shift+tab`, `/plan` or `claude --permission-mode plan`. If `/plan` opens a
-sidebar (v2.1.346+), the agent can still edit while it plans, so use the flag.
+If you want to approve the plan before the agent edits, start in plan mode instead:
+`claude --permission-mode plan` (in Codex and Copilot, `/plan`).
 
 Optionally, tell the classifier what you trust in your own `~/.claude/settings.json`. Keep
 `"$defaults"` in every list, or you lose the built-in rules:

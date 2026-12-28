@@ -92,7 +92,7 @@
         <li><b>Sign in to the GitHub CLI</b> with <code>gh auth login</code>. The <code>pr</code> and <code>review</code> skills use it.</li>
         <li><b>Codex only:</b> open Codex in the project, trust it, and approve the Leash hooks with <code>/hooks</code>. Codex ignores <code>.codex/</code> until you do.</li>
       </ol>
-      <p><b>Requirements:</b> <code>bash</code>, <code>git</code>, <code>curl</code> and <code>gh</code>. Claude Code v2.1.283+ (it starts in auto mode). Older versions work too. Leash doesn't update itself: once installed, every file is yours.</p>
+      <p><b>Requirements:</b> <code>bash</code>, <code>git</code>, <code>curl</code> and <code>gh</code>. Claude Code v2.1.283+ (it starts in <a href="https://github.com/danitome24/leash#auto-mode">auto mode</a>). Older versions work too. Leash doesn't update itself: once installed, every file is yours.</p>
     </section>
 
     <section id="working">
@@ -100,7 +100,7 @@
       <ol>
         <li><b>Write an issue.</b> What, why and acceptance criteria.</li>
         <li><b>Start a session for it</b>, ideally in its own worktree so several issues can run in parallel. With Claude Code: <code>claude --worktree 42-login-oauth</code>. With other agents: <code>git worktree add ../myproject-42 -b 42-login-oauth</code> and start it there. Then: <em>"work on #42"</em>.</li>
-        <li><b>The agent plans.</b> It reads the issue and the docs and writes a short plan with a risk level before it edits. If the work is too big for one session, it proposes how to split the issue. To approve the plan first, start in <a href="https://github.com/danitome24/leash#auto-mode-and-plan-mode">plan mode</a> (<code>claude --permission-mode plan</code>; in Codex and Copilot, <code>/plan</code>).</li>
+        <li><b>The agent plans.</b> It reads the issue and the docs and writes a short plan with a risk level before it edits. If the work is too big for one session, it proposes how to split the issue. To approve the plan first, start in plan mode (<code>claude --permission-mode plan</code>; in Codex and Copilot, <code>/plan</code>).</li>
         <li><b>Let it run</b>, behind the <a href="#stop-gate">Stop gate</a>.</li>
         <li><b>Review by risk.</b> Read the tests first.</li>
         <li><b>Ship it with the <code>pr</code> skill.</b> It checks the Definition of Done, suggests a title and body, and opens the PR with <code>Closes #42</code>. A human always merges.</li>
