@@ -99,17 +99,173 @@ printf '%s' "$out" | grep -q '^{"decision":"block","reason":"Verification' || fa
 if command -v python3 >/dev/null; then
   printf '%s' "$out" | python3 -c 'import json,sys; json.load(sys.stdin)' 2>/dev/null || fail "invalid JSON: $out"
 fi
+# No writable temp folder: it can't count attempts, so it warns and lets the agent stop.
+out="$(echo "{\"session_id\":\"test-$$\",\"cwd\":\"$d\"}" | TMPDIR="$work/missing" bash "$d/.leash/hooks/verify.sh" 2>"$work/err.log")" \
+  || fail "failed without a temp folder"
+[ -z "$out" ] || fail "blocked without being able to count attempts: $out"
+grep -q "can't count attempts" "$work/err.log" || fail "no warning: $(cat "$work/err.log")"
 printf '#!/usr/bin/env bash\nexit 0\n' > "$d/scripts/check.sh"
 out="$(echo "{\"session_id\":\"test-$$\",\"cwd\":\"$d\"}" | bash "$d/.leash/hooks/verify.sh")"
 [ -z "$out" ] || fail "passing check still printed: $out"
 
+# guard <tool> <args as JSON>: what guard.sh answers. Copilot format; sends the arguments both as
+# an object and as a JSON string, and fails if the two answers differ.
+guard() {
+  local object string
+  object="$(printf '{"cwd":"/repo","toolName":"%s","toolArgs":%s}' "$1" "$2" | bash "$root/.leash/hooks/guard.sh")"
+  string="$(printf '%s' "$2" | sed 's/\\/\\\\/g; s/"/\\"/g')"
+  string="$(printf '{"cwd":"/repo","toolName":"%s","toolArgs":"%s"}' "$1" "$string" | bash "$root/.leash/hooks/guard.sh")"
+  [ "$object" = "$string" ] && printf '%s' "$object" || printf 'different answers: %s / %s' "$object" "$string"
+}
+guard_command() { guard bash "{\"command\":\"$(printf '%s' "$1" | awk '{ gsub(/\\/, "\\\\"); gsub(/"/, "\\\""); printf "%s%s", (NR > 1 ? "\\n" : ""), $0 }')\"}"; }
+assert_denied() { printf '%s' "$1" | grep -q '^{"permissionDecision":"deny"' || fail "did not deny: $2 ($1)"; }
+assert_allowed() { [ "$1" = "{}" ] || fail "denied: $2 ($1)"; }
+
 test_case "guard.sh denies dangerous commands"
-for cmd in 'git push --force' 'rm -rf dist' 'cat .env'; do
-  out="$(printf '{"toolName":"bash","toolArgs":"{\\"command\\":\\"%s\\"}"}' "$cmd" | bash "$root/.leash/hooks/guard.sh")"
-  printf '%s' "$out" | grep -q '"permissionDecision":"deny"' || fail "did not deny: $cmd"
+while IFS= read -r cmd; do assert_denied "$(guard_command "$cmd")" "$cmd"; done <<'EOF'
+git push --force
+git push origin main -f
+git push --force-with-lease
+rm -rf dist
+rm -fr dist
+rm -r -f dist
+cd app && /bin/rm -Rf dist
+bash -c "rm -rf dist"
+echo "$(rm -rf dist)"
+git reset --hard
+git reset --hard HEAD~1
+git -C app reset --hard
+git status && git reset --hard
+git checkout -- .
+git checkout .
+git checkout HEAD -- src/app.js
+git checkout -f main
+git restore src/app.js
+git clean -fd
+git stash drop
+git stash drop stash@{1}
+git stash clear
+gh pr merge
+gh pr merge 42 --squash
+gh api -X PUT repos/acme/app/pulls/42/merge
+gh api "repos/$(gh repo view --json nameWithOwner -q .nameWithOwner)/pulls/1/merge" -X PUT
+cat .env
+cat app/.env.local
+EOF
+
+test_case "guard.sh denies editing the gate from the shell"
+while IFS= read -r cmd; do assert_denied "$(guard_command "$cmd")" "$cmd"; done <<'EOF'
+echo "exit 0" > scripts/check.sh
+echo "exit 0" >> ./scripts/check.sh
+cd scripts && echo "exit 0" > check.sh
+sed -i '' 's|npm test|true|' scripts/check.sh
+sed -i.bak "s/block/allow/" "$PWD/.leash/hooks/verify.sh"
+cat x | tee .leash/hooks/verify.sh
+cp /tmp/verify.sh .leash/hooks/verify.sh
+mv .leash/hooks/verify.sh /tmp/
+rm .leash/hooks/guard.sh
+rm -r .leash
+git rm scripts/check.sh
+echo '{}' > .claude/settings.local.json
+rm .github/hooks/leash.json
+echo '{}' > .codex/hooks.json
+EOF
+assert_denied "$(guard_command "$(printf 'cat > scripts/check.sh <<EOF\nexit 0\nEOF')")" "heredoc into check.sh"
+
+test_case "guard.sh allows ordinary commands"
+while IFS= read -r cmd; do assert_allowed "$(guard_command "$cmd")" "$cmd"; done <<'EOF'
+git status
+git diff --stat main...HEAD
+git add -A && git commit -m "feat: add login"
+git commit -m "docs: explain git reset --hard; rm -rf and .env"
+git push origin main
+git push -u origin 42-login-oauth
+git checkout main
+git checkout -b 42-login-oauth
+git reset HEAD~1
+git stash
+git stash pop
+git merge main
+git branch -f backup
+gh pr create --title "Merge the login forms" --body "Closes #42"
+gh pr view 42
+gh api repos/acme/app/pulls/42
+rm -r dist
+rm -f dist/app.js
+bash scripts/check.sh
+bash scripts/check.sh 2>&1 | tail -n 20
+bash scripts/check.sh > /tmp/check.log
+cat scripts/check.sh .leash/hooks/verify.sh
+sed -n 1,20p scripts/check.sh
+grep -n "exit" .leash/hooks/verify.sh > /tmp/out
+cp scripts/check.sh /tmp/check.sh
+git diff scripts/check.sh
+git add scripts/check.sh
+echo "exit 0" > scripts/format.sh
+sed -i 's/a/b/' scripts/checks.sh
+echo .env >> .gitignore
+cat src/environment.ts
+EOF
+assert_allowed "$(guard_command "$(printf "cat > docs/git.md <<'EOF'\nDon't run:\ngit reset --hard\nEOF\ngit status")")" "heredoc that mentions a command"
+assert_denied "$(guard_command "$(printf "cat > docs/git.md <<'EOF'\nDon't\nEOF\ngit reset --hard")")" "command after a heredoc"
+
+test_case "guard.sh protects the gate files from the edit tools"
+for file in .leash/hooks/verify.sh scripts/check.sh .claude/settings.json .claude/settings.local.json \
+            .codex/hooks.json .codex/rules/leash.rules .github/hooks/leash.json; do
+  # In variables: bash 3.2 expands the braces of JSON written inside "$(...)".
+  edit='{"path":"/repo/'"$file"'","old_str":"a","new_str":"b"}'
+  create='{"file_text":"x","path":"'"$file"'"}'
+  view='{"path":"/repo/'"$file"'"}'
+  assert_denied "$(guard edit "$edit")" "edit $file"
+  assert_denied "$(guard create "$create")" "create $file"
+  assert_allowed "$(guard view "$view")" "view $file"
 done
-out="$(printf '{"toolName":"bash","toolArgs":"{\\"command\\":\\"git push origin main\\"}"}' | bash "$root/.leash/hooks/guard.sh")"
-[ "$out" = "{}" ] || fail "denied a safe command: $out"
+assert_denied "$(guard view '{"path":"/repo/app/.env"}')" "view .env"
+assert_denied "$(guard edit '{"path":"/repo/.env.local"}')" "edit .env.local"
+assert_allowed "$(guard edit '{"path":"/repo/src/app.js","new_str":"run \"git reset --hard\" > scripts/check.sh\n.env"}')" "edit that mentions them"
+patch='*** Begin Patch\n*** Update File: %s\n@@\n-a\n+b\n*** End Patch\n'
+out="$(printf '{"toolName":"apply_patch","toolArgs":"'"${patch//\\/\\\\}"'"}' scripts/check.sh | bash "$root/.leash/hooks/guard.sh")"
+assert_denied "$out" "apply_patch on check.sh"
+
+test_case "guard.sh answers Codex in its own format"
+codex_guard() { printf '{"cwd":"/repo","hook_event_name":"PreToolUse","tool_name":"%s","tool_input":{"command":"%s"}}' "$1" "$2" | bash "$root/.leash/hooks/guard.sh"; }
+for out in "$(codex_guard Bash 'git checkout HEAD -- .')" "$(codex_guard Bash 'gh api repos/a/b/pulls/1/merge -X PUT')" \
+           "$(codex_guard apply_patch "${patch//%s/.leash/hooks/verify.sh}")"; do
+  printf '%s' "$out" | grep -q '^{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny"' || fail "did not deny: $out"
+done
+assert_allowed "$(codex_guard Bash 'bash scripts/check.sh')" "bash scripts/check.sh"
+assert_allowed "$(codex_guard apply_patch "${patch//%s/src/app.js}")" "patch src/app.js"
+
+test_case "the Claude and Codex adapters block the same things"
+for rule in 'Edit(/.leash/hooks/\*\*)' 'Edit(/.claude/settings\*.json)' 'Edit(/scripts/check.sh)' \
+            'Bash(git \* --hard\*)' 'Bash(git checkout -- \*)' 'Bash(git restore \*)' 'Bash(git clean \*)' \
+            'Bash(git stash drop \*)' 'Bash(rm -rf \*)' 'Bash(rm -fr \*)' 'Bash(gh pr merge \*)' \
+            'Bash(gh api \*merge\*)' 'Read(/.env)' 'Read(.env)' 'Read(.env.\*)'; do
+  assert_contains "$root" adapters/claude/settings.json "\"$rule\""
+done
+assert_contains "$root" adapters/codex/hooks.json "guard.sh"
+if command -v python3 >/dev/null; then
+  for f in claude/settings.json codex/hooks.json copilot/hooks/leash.json; do
+    python3 -m json.tool "$root/adapters/$f" >/dev/null || fail "invalid JSON: adapters/$f"
+  done
+  # .rules files are Starlark, close enough to Python to load them with a stand-in prefix_rule.
+  python3 - "$root/adapters/codex/rules/leash.rules" <<'EOF' || fail "leash.rules does not block what it should"
+import sys
+rules = []
+def prefix_rule(pattern, decision, justification):
+    assert decision == "forbidden"
+    rules.append([p if isinstance(p, list) else [p] for p in pattern])
+exec(open(sys.argv[1]).read())
+def blocked(command):
+    words = command.split()
+    return any(len(words) >= len(r) and all(w in p for w, p in zip(words, r)) for r in rules)
+bad = [c for c in ("git reset --hard", "git checkout -- .", "git restore a", "git clean -fd", "git stash drop",
+                   "rm -rf a", "rm -fr a", "gh pr merge 1", "git push --force", "cat .env") if not blocked(c)]
+bad += [c for c in ("git status", "git checkout main", "git reset a", "git stash pop", "git push origin main",
+                    "gh pr view 1", "rm -r a") if blocked(c)]
+sys.exit("wrong: %s" % bad if bad else 0)
+EOF
+fi
 
 echo
 if [ "$failures" -gt 0 ]; then echo "$failures failure(s)"; exit 1; fi

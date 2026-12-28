@@ -1,5 +1,12 @@
 {
   "hooks": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          { "type": "command", "command": "bash \"$(git rev-parse --show-toplevel)\"/.leash/hooks/guard.sh" }
+        ]
+      }
+    ],
     "Stop": [
       {
         "hooks": [

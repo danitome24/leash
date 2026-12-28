@@ -38,12 +38,14 @@ The installer never overwrites anything. If a file already exists, it leaves it 
 tells you. If your agent's config file already exists (`.claude/settings.json`,
 `.codex/hooks.json`, `.codex/config.toml`), Leash's version is written next to it as
 `*.leash.*` and you merge it, or ask your agent to. **The Stop gate isn't active until you do.**
+Once it is, the agent can't edit those files, so later merges are yours to do.
 
 Then make it yours (about 10 minutes):
 
-1. **Tell it how to verify your project.** Put your test, typecheck and lint commands in
-   `scripts/check.sh` and your formatter in `scripts/format.sh`. Examples for Node, Python
-   and Go are already in there.
+1. **Tell it how to verify your project.** Open `scripts/check.sh` in your editor and put your
+   test, typecheck and lint commands in it. Do it yourself: the agent
+   [can't edit this file](#changing-the-gate). Your formatter goes in `scripts/format.sh`.
+   Examples for Node, Python and Go are already in both.
 2. **Describe your project.** Fill in `AGENTS.md`: what the project is, the repo map, the
    commands. Already have one? Ask the agent to convert it to this format.
 3. **Sign in to the GitHub CLI** (`gh auth login`). The `pr` and `review` skills use it.
@@ -107,12 +109,54 @@ Call them as `/review` in Claude Code and Copilot, or `$review` in Codex.
 | Skills | `.agents/skills/` | one symlink per skill in `.claude/skills/` | reads `.agents/skills/` | reads `.agents/skills/` |
 | Reviewer | `.agents/agents/reviewer.md` | `.claude/agents/reviewer.md` | `.github/agents/reviewer.agent.md` | `.codex/agents/reviewer.toml` |
 | Stop gate | `.leash/hooks/verify.sh` | `.claude/settings.json` | `.github/hooks/leash.json` | `.codex/hooks.json` |
-| Blocked commands | | `permissions.deny` | `.leash/hooks/guard.sh` | `.codex/rules/leash.rules` |
+| [Blocked commands](#blocked-commands) | | `permissions.deny` in `.claude/settings.json` | `.leash/hooks/guard.sh` | `.codex/rules/leash.rules` and `.leash/hooks/guard.sh` |
 | Verification | `scripts/check.sh`, `scripts/format.sh`, CI | | | |
 
 The reviewer files for each agent are generated from `.agents/agents/reviewer.md` when you
 install. If you change the source later, copy the change to them (or delete them and run the
 installer again).
+
+### Blocked commands
+
+The rule of thumb: if the agent gets it wrong once, can you undo it? Bad code can be reverted.
+Lost work or a merged PR can't.
+
+| Blocked | Claude Code | GitHub Copilot | Codex |
+|---|---|---|---|
+| Losing uncommitted work: `git reset --hard`, `git checkout -- …`, `git restore`, `git clean`, `git stash drop`, `rm -rf` / `rm -fr` | yes | yes | yes |
+| Merging a PR: `gh pr merge`, `gh api …/merge` | yes | yes | yes |
+| Reading `.env` and `.env.*`, in any folder | yes | yes | from the shell and MCP tools |
+| Editing the gate: `.leash/hooks/`, `scripts/check.sh` and `.claude/settings*.json` | yes | yes, plus `.github/hooks/` and `.codex/` settings | yes, plus `.github/hooks/` and `.codex/` settings |
+| Force pushes | auto mode blocks them unless you ask for one | yes | yes |
+
+These rules stop mistakes, not a determined bypass. What they can't block:
+
+- **All agents:** they look at the command's text, so a script that does the same thing gets
+  through (`python -c "open('scripts/check.sh', 'w')"`, a `make` target that runs `rm -rf`). So
+  does a search of a whole folder that happens to include a `.env`.
+- **All agents:** the files your check depends on, such as `package.json` scripts or the tests
+  themselves. Look at those in the diff.
+- **Claude Code:** rules match how a command is usually written. `/bin/rm -rf`, `bash -c "…"` or
+  `git -C dir clean` get past them and are left to the permission mode. In the other direction,
+  any git command that contains ` --hard` is blocked, even in a commit message.
+- **Codex:** rules only match how a command starts, so `gh api …/merge`, `git checkout HEAD -- …`
+  and edits to the gate files depend on the `guard.sh` hook. It doesn't run until you trust the
+  project and approve it with `/hooks`, and Codex doesn't call it for every tool.
+- **GitHub Copilot:** `guard.sh` is the only layer. If it times out, Copilot runs the command.
+
+For a hard limit, use your agent's sandbox, and protect `main` on GitHub so that a PR needs a
+human approval.
+
+### Changing the gate
+
+`scripts/check.sh` decides when the agent is done, so only you edit it:
+
+- **The first time:** right after installing, open it in your editor, add your commands, delete
+  the two "not configured" lines at the end, run `bash scripts/check.sh` and commit it.
+- **Later:** ask the agent what to change (a new test suite, another linter). It can read and run
+  the file, so it can propose the exact lines. You paste them in and commit.
+
+The same goes for `.leash/hooks/` and the agents' settings.
 
 ## The rules
 

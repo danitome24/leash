@@ -15,7 +15,7 @@ This file is an INDEX, not an encyclopedia. Target: < 100 lines.
 <!-- Only top-level folders or the ones that matter -->
 - `src/` — ...
 - `docs/` — project documentation (source of truth)
-- `scripts/check.sh` — full verification (tests + typecheck + lint)
+- `scripts/check.sh` — full verification (tests + typecheck + lint). Only a human edits it: propose changes.
 
 ## Commands
 - Install: `...`

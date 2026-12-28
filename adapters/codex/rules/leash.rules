@@ -1,5 +1,20 @@
-# Leash: commands the agent can never run (same list as Claude's permissions.deny).
-prefix_rule(pattern = ["git", "push", "--force"], decision = "forbidden", justification = "No force pushes.")
-prefix_rule(pattern = ["git", "push", "-f"], decision = "forbidden", justification = "No force pushes.")
-prefix_rule(pattern = ["rm", "-rf"], decision = "forbidden", justification = "No recursive force deletes.")
+# Leash: commands the agent can never run. A rule only matches how a command starts, so
+# .leash/hooks/guard.sh (see .codex/hooks.json) covers the rest: other word orders,
+# `gh api .../merge`, and edits to the gate files.
+
+# Losing uncommitted work.
+prefix_rule(pattern = ["git", "reset", "--hard"], decision = "forbidden", justification = "Loses uncommitted work.")
+prefix_rule(pattern = ["git", "checkout", ["--", ".", "-f", "--force"]], decision = "forbidden", justification = "Loses uncommitted work.")
+prefix_rule(pattern = ["git", "restore"], decision = "forbidden", justification = "Loses uncommitted work.")
+prefix_rule(pattern = ["git", "clean"], decision = "forbidden", justification = "Loses uncommitted work.")
+prefix_rule(pattern = ["git", "stash", ["drop", "clear"]], decision = "forbidden", justification = "Loses uncommitted work.")
+prefix_rule(pattern = ["rm", ["-rf", "-fr", "-Rf", "-fR"]], decision = "forbidden", justification = "No recursive force deletes.")
+prefix_rule(pattern = ["rm", ["-r", "-R"], "-f"], decision = "forbidden", justification = "No recursive force deletes.")
+prefix_rule(pattern = ["rm", "-f", ["-r", "-R"]], decision = "forbidden", justification = "No recursive force deletes.")
+
+# Rewriting or merging shared history.
+prefix_rule(pattern = ["git", "push", ["--force", "--force-with-lease", "-f"]], decision = "forbidden", justification = "No force pushes.")
+prefix_rule(pattern = ["gh", "pr", "merge"], decision = "forbidden", justification = "A human merges the PR.")
+
+# Secrets.
 prefix_rule(pattern = ["cat", ".env"], decision = "forbidden", justification = "Don't read secrets.")
