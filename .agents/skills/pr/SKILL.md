@@ -26,4 +26,4 @@ them in the body.
    connection strings, real users' data) and replace them with `[redacted]`: anyone who can
    see the repository can read the PR, and its edit history keeps what you remove later.
 6. Wait for the user's choice. Then commit, push and `gh pr create`. Never merge: the user
-   does that.
+   does that, because a human has to approve what reaches the base branch.

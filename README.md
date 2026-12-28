@@ -47,15 +47,16 @@ Then make it yours (about 10 minutes):
    [can't edit this file](#changing-the-gate). Your formatter goes in `scripts/format.sh`.
    Examples for Node, Python and Go are already in both. **Until you do this, the check fails
    on purpose:** the Stop gate blocks the agent and CI is red, because nothing is being verified.
-2. **Describe your project.** Fill in `AGENTS.md`: what the project is, the repo map, the
-   commands. Already have one? Ask the agent to convert it to this format. Then replace each
-   `TODO(verify)` in `.agents/skills/verify/SKILL.md` with how to install, start and try your
-   project. Until you do, the agent has to work it out or report "Not verified".
+2. **Describe your project.** Fill in `AGENTS.md`: what the project is, the commands and what
+   the agent can't see in the code. Already have one? Ask the agent to convert it to this format.
+   Then replace each `TODO(verify)` in `.agents/skills/verify/SKILL.md` with how to install,
+   start and try your project. Until you do, the agent has to work it out or report "Not verified".
 3. **Sign in to the GitHub CLI** (`gh auth login`). The `pr` and `review` skills use it.
 4. **Codex only:** open Codex in the project, trust it, and approve the Leash hooks with
    `/hooks`. Codex ignores `.codex/` until you do.
 
-**Requirements:** `bash`, `git`, `curl` and `gh`. Claude Code v2.1.83+ (for auto mode).
+**Requirements:** `bash`, `git`, `curl` and `gh`. Claude Code v2.1.283+ (it
+starts in [auto mode](#auto-mode)). Older versions work too.
 
 Leash doesn't update itself: once installed, every file is yours.
 
@@ -63,7 +64,7 @@ Leash doesn't update itself: once installed, every file is yours.
 
 ```
 Issue  →  Plan  →  Implement  →  Review  →  PR  →  You merge
-          (plan mode)  (gated)    (by risk)
+                       (gated)    (by risk)
 ```
 
 1. **Write an issue.** What, why and acceptance criteria.
@@ -75,10 +76,9 @@ Issue  →  Plan  →  Implement  →  Review  →  PR  →  You merge
    With other agents, create the worktree yourself with
    `git worktree add ../myproject-42 -b 42-login-oauth` and start it there. Then tell the
    agent: *"work on #42"*.
-3. **Approve the plan.** Start in plan mode (Claude Code does by default; in Codex and Copilot
-   use `/plan`), so the agent can't edit anything yet. It reads the issue and the docs and
-   proposes a plan with a **risk level**. If the work is too big for one session, it proposes
-   how to split the issue.
+3. **The agent plans.** It reads the issue and the docs and writes a short plan with a **risk
+   level** before it edits. If the work is too big for one session, it proposes how to split the
+   issue.
 4. **Let it run.** When the agent tries to stop, the changed files get formatted and
    `scripts/check.sh` runs every check and lists the ones that failed. While any fails, the agent
    can't stop (after 3 failed attempts it stops and hands control back to you). Dangerous
@@ -86,6 +86,25 @@ Issue  →  Plan  →  Implement  →  Review  →  PR  →  You merge
 5. **Review by risk** (see below). Read the tests first.
 6. **Ship it with the `pr` skill.** It checks the Definition of Done, suggests a title and
    body and opens the PR with `Closes #42`. A human always merges.
+
+### Auto mode
+
+In Claude Code, Leash doesn't set a permission mode. With v2.1.283+, sessions in a terminal or VS
+Code start in **auto mode**, where a classifier reviews risky actions instead of asking you, unless
+your own settings say otherwise. To switch, press `shift+tab` or start with
+`claude --permission-mode auto`.
+
+Optionally, tell the classifier what you trust in your own `~/.claude/settings.json`. Keep
+`"$defaults"` in every list, or you lose the built-in rules:
+
+```json
+{
+  "autoMode": {
+    "environment": ["$defaults", "Source control: github.com/your-org and all repos under it"],
+    "hard_deny": ["$defaults", "Never force push"]
+  }
+}
+```
 
 ### Skills
 
@@ -137,7 +156,7 @@ Lost work or a merged PR can't.
 | Merging a PR: `gh pr merge`, `gh api …/merge` | yes | yes | yes |
 | Reading `.env` and `.env.*`, in any folder | yes | yes | from the shell and MCP tools |
 | Editing the gate: `.leash/hooks/`, `scripts/check.sh` and `.claude/settings*.json` | yes | yes, plus `.github/hooks/` and `.codex/` settings | yes, plus `.github/hooks/` and `.codex/` settings |
-| Force pushes | auto mode blocks them unless you ask for one | yes | yes |
+| Force pushes | only in auto mode, unless you ask for one | yes | yes |
 
 These rules stop mistakes, not a determined bypass. What they can't block:
 
@@ -176,6 +195,10 @@ as an extra step in the workflow, not in `scripts/check.sh`.
 
 - **`AGENTS.md` is an index, not an encyclopedia.** Keep it under 100 lines. Anything longer
   than 2-3 lines goes in `docs/` and gets linked.
+- **Only what the agent can't see in the code.** Exact commands, decisions and constraints. No
+  folder maps: they go stale, and the agent can list the files itself.
+- **Goals and reasons, not steps in capitals.** Say what you want and why, in plain sentences, so
+  the agent knows when a rule doesn't apply. Real procedures go in skills.
 - **Gates over instructions.** If a machine can check it, automate it.
 - **Correct the same thing twice? Automate it.** If you can't, add one line to "Lessons
   learned" in `AGENTS.md`.
