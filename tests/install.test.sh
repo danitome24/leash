@@ -24,6 +24,7 @@ assert_file() { [ -f "$1/$2" ] || fail "missing $2"; }
 assert_no_file() { [ ! -e "$1/$2" ] || fail "unexpected $2"; }
 assert_link() { [ -L "$1/$2" ] && [ -f "$1/$2/SKILL.md" ] || fail "$2 is not a working symlink"; }
 assert_contains() { grep -q -- "$3" "$1/$2" || fail "$2 does not contain: $3"; }
+assert_not_contains() { ! grep -q -- "$3" "$1/$2" || fail "$2 contains: $3"; }
 assert_output() { grep -q -- "$1" "$work/out.log" || fail "output does not contain: $1"; }
 test_case() { current="$1"; echo "• $1"; }
 
@@ -37,6 +38,7 @@ for s in pr review docs-sync; do assert_link "$d" ".claude/skills/$s"; done
 assert_contains "$d" .claude/agents/reviewer.md "tools: Read, Grep, Glob, Bash"
 assert_contains "$d" .claude/agents/reviewer.md "Review order:"
 assert_contains "$d" .gitignore "--- Leash ---"
+assert_not_contains "$d" .claude/settings.json "defaultMode"
 assert_no_file "$d" .codex
 assert_no_file "$d" .github/hooks
 [ -x "$d/.leash/hooks/verify.sh" ] || fail "verify.sh is not executable"
@@ -103,6 +105,11 @@ printf '%s' "$out" | grep -q '^{"decision":"block","reason":"Verification' || fa
 if command -v python3 >/dev/null; then
   printf '%s' "$out" | python3 -c 'import json,sys; json.load(sys.stdin)' 2>/dev/null || fail "invalid JSON: $out"
 fi
+# No writable temp folder: it can't count attempts, so it warns and lets the agent stop.
+out="$(echo "{\"session_id\":\"test-$$\",\"cwd\":\"$d\"}" | TMPDIR="$work/missing" bash "$d/.leash/hooks/verify.sh" 2>"$work/err.log")" \
+  || fail "failed without a temp folder"
+[ -z "$out" ] || fail "blocked without being able to count attempts: $out"
+grep -q "can't count attempts" "$work/err.log" || fail "no warning: $(cat "$work/err.log")"
 printf '#!/usr/bin/env bash\nexit 0\n' > "$d/scripts/check.sh"
 out="$(echo "{\"session_id\":\"test-$$\",\"cwd\":\"$d\"}" | bash "$d/.leash/hooks/verify.sh")"
 [ -z "$out" ] || fail "passing check still printed: $out"
@@ -132,6 +139,8 @@ assert_output "^last ran"
 [ "$(tail -n 3 "$work/out.log")" = "$(printf '✗ 2 of 3 checks failed:\n  - false\n  - no-such-command -q')" ] || fail "wrong summary: $(cat "$work/out.log")"
 check "$(printf 'run true\nrun false | cat')" && fail "a failing check in a pipe passed"
 check "$(printf 'run true\nfalse\nrun true')" && fail "a failing command without run passed"
+check "$(printf 'run true\nrun\nrun true')" && fail "a run with no command passed"
+assert_output "with no command"
 
 test_case "verify.sh reports an unconfigured check"
 printf '%s\n' "$template" > "$d/scripts/check.sh"
@@ -375,6 +384,7 @@ settings=.claude/settings.local.json
 while IFS= read -r rule; do
   grep -qF -- "$rule" "$d/$settings" || fail "missing $rule"
 done < <(grep -oE '"[A-Za-z]+\(.*\)"' "$root/adapters/claude/settings.json")
+assert_not_contains "$d" "$settings" "defaultMode"
 real="$(cd "$d" && pwd -P)"
 for rule in "Edit(/.leash/check.sh)" "Edit(/$real/.leash/check.sh)" "Edit(/$real/.leash/hooks/**)" \
             "Edit(/$real/.claude/settings*.json)" "Bash(bash .leash/check.sh)" "Bash(bash $real/.leash/check.sh)"; do

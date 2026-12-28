@@ -64,7 +64,12 @@ if output="$(bash "$check" 2>&1)"; then
 fi
 
 attempts=$((attempts + 1))
-echo "$attempts" > "$counter"
+# Without the counter (e.g. a sandbox with no writable temp folder) every attempt would look like
+# the first one and the agent could never stop.
+if ! { echo "$attempts" > "$counter"; } 2>/dev/null; then
+  echo "⚠️  scripts/check.sh fails, and Leash can't count attempts (can't write $counter). Allowing stop: review manually." >&2
+  exit 0
+fi
 
 if [ "$attempts" -ge "$MAX_ATTEMPTS" ]; then
   rm -f "$counter"
