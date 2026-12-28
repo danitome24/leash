@@ -108,7 +108,7 @@
       <div class="card">
         <div class="problem">✗ Review is the bottleneck.</div>
         <h3>Review by risk</h3>
-        <p>Every plan comes with a risk level that decides how much review it gets. A reviewer subagent with a clean context gives you a second opinion.</p>
+        <p>Every change gets a risk level that decides how much review it needs. A reviewer subagent with a clean context gives you a second opinion.</p>
         <a class="more" href="docs.html#review">Risk levels →</a>
       </div>
     </div>
@@ -122,7 +122,7 @@
     <p class="sub">Start each issue in its own worktree, so several can run in parallel. With Claude Code: <code>claude --worktree 42-login-oauth</code>, then <em>"work on #42"</em>.</p>
     <div class="flow">
       <div class="step"><div class="who you">you</div><h3>Issue</h3><p>What, why and acceptance criteria.</p></div>
-      <div class="step"><div class="who bot">agent</div><h3>Plan</h3><p>When the issue needs one, with a risk level. Splits work that's too big.</p></div>
+      <div class="step"><div class="who bot">agent</div><h3>Plan</h3><p>With a risk level. Splits work that's too big.</p></div>
       <div class="step"><div class="who bot">agent</div><h3>Implement</h3><p>Runs on its own, behind the Stop gate.</p></div>
       <div class="step"><div class="who you">you + reviewer</div><h3>Review</h3><p>As deep as the risk demands. Read the tests first.</p></div>
       <div class="step"><div class="who bot">agent</div><h3>PR</h3><p>The <code>pr</code> skill checks the Definition of Done and opens it.</p></div>

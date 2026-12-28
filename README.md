@@ -18,7 +18,7 @@ lint are failing.
   The issue says what to do, git records the change, and the PR explains why.
 - **Prompts get ignored. Gates don't.** Anything a machine can check goes in a hook, a linter
   or CI, not in a wall of instructions.
-- **Review is the bottleneck.** Every plan comes with a risk level, and that level decides
+- **Review is the bottleneck.** Every change gets a risk level, and that level decides
   how much review the change gets. A reviewer subagent with a clean context gives you a
   second opinion.
 
@@ -53,8 +53,8 @@ Then make it yours (about 10 minutes):
 4. **Codex only:** open Codex in the project, trust it, and approve the Leash hooks with
    `/hooks`. Codex ignores `.codex/` until you do.
 
-**Requirements:** `bash`, `git`, `curl` and `gh`. With Claude Code, v2.1.283+ is
-recommended: it [starts sessions in auto mode](#auto-mode-and-plan-mode).
+**Requirements:** `bash`, `git`, `curl` and `gh`. Claude Code v2.1.283+ (it
+starts in [auto mode](#auto-mode-and-plan-mode)). Older versions work too.
 
 Leash doesn't update itself: once installed, every file is yours.
 
@@ -62,7 +62,7 @@ Leash doesn't update itself: once installed, every file is yours.
 
 ```
 Issue  →  Plan  →  Implement  →  Review  →  PR  →  You merge
-          (if needed)  (gated)    (by risk)
+          (optional)   (gated)    (by risk)
 ```
 
 1. **Write an issue.** What, why and acceptance criteria.
@@ -74,11 +74,9 @@ Issue  →  Plan  →  Implement  →  Review  →  PR  →  You merge
    With other agents, create the worktree yourself with
    `git worktree add ../myproject-42 -b 42-login-oauth` and start it there. Then tell the
    agent: *"work on #42"*.
-3. **Approve the plan, if the issue needs one.** Plan mode is a step you choose: use it when the
-   approach isn't obvious or the risk is medium or high, and skip it for small changes. Start
-   Claude Code with `claude --worktree 42-login-oauth --permission-mode plan`, or use `/plan` in
-   Codex and Copilot. The agent reads the issue and the docs and proposes a plan with a
-   **risk level**, and starts editing once you approve it. If the work is too big for one
+3. **Approve the plan, if the issue needs one.** Start in plan mode
+   (`claude --permission-mode plan`; in Codex and Copilot, `/plan`). The agent reads the issue
+   and the docs and proposes a plan with a **risk level**. If the work is too big for one
    session, it proposes how to split the issue.
 4. **Let it run.** When the agent tries to stop, the changed files get formatted and
    `scripts/check.sh` runs every check and lists the ones that failed. While any fails, the agent
@@ -90,51 +88,25 @@ Issue  →  Plan  →  Implement  →  Review  →  PR  →  You merge
 
 ### Auto mode and plan mode
 
-This section is about Claude Code. Leash doesn't set a permission mode, so your sessions start in
-the one Claude Code picks.
+In Claude Code, Leash doesn't set a permission mode. With v2.1.283+, sessions in a terminal or VS
+Code start in **auto mode**, where a classifier reviews risky actions instead of asking you, unless
+your own settings say otherwise. To switch, press `shift+tab` or start with
+`claude --permission-mode auto`.
 
-**Auto mode** fits this workflow best: a classifier reviews risky actions, so you don't approve
-each step. Sessions in a terminal or in VS Code start in it with v2.1.283+, unless your settings
-say otherwise. The status bar shows the current mode. If it isn't auto:
+For **plan mode**, use `shift+tab`, `/plan` or `claude --permission-mode plan`. If `/plan` opens a
+sidebar (v2.1.346+), the agent can still edit while it plans, so use the flag.
 
-- **For one session:** press `shift+tab` until the status bar says so, or start with
-  `claude --permission-mode auto`.
-- **For every session:** look for a `permissions.defaultMode` in your `~/.claude/settings.json`.
-  Remove it or set it to `"auto"`. A project's settings can't turn auto mode on: Claude Code
-  ignores that value there.
-- **Not available?** It needs Opus 4.6+, Sonnet 4.6+, Haiku 5.5 or a Fable model, and your
-  organization can turn it off. Leash works in the other modes too, with more prompts.
-- **Installed an earlier Leash?** Your `.claude/settings.json` still has
-  `"defaultMode": "plan"`. Delete that line yourself: the agent can't edit the file.
-
-**Plan mode** is for when you want to approve the approach first. Start with
-`claude --permission-mode plan`, press `shift+tab` until the status bar says so, or put `/plan`
-before your prompt. When you approve the plan, choose "Yes, and use auto mode" to let it run. In
-v2.1.346+, `/plan` can open a sidebar instead, in fullscreen mode on a wide terminal. There the
-agent stays in its current mode and **can edit while it plans**, so use the flag.
-
-**Optional: tell the classifier about your setup.** By default it only trusts the folder you're
-in and its git remotes. You can add your own rules in `~/.claude/settings.json`, for all your
-projects (Claude Code doesn't read `autoMode` from a project's settings):
+Optionally, tell the classifier what you trust in your own `~/.claude/settings.json`. Keep
+`"$defaults"` in every list, or you lose the built-in rules:
 
 ```json
 {
   "autoMode": {
-    "environment": [
-      "$defaults",
-      "Source control: github.com/your-org and all repos under it"
-    ],
-    "hard_deny": [
-      "$defaults",
-      "Never force push, even if the user asks for it"
-    ]
+    "environment": ["$defaults", "Source control: github.com/your-org and all repos under it"],
+    "hard_deny": ["$defaults", "Never force push"]
   }
 }
 ```
-
-Keep `"$defaults"` in every list: it stands for the built-in rules, and a list without it replaces
-them. `allow` and `soft_deny` work the same way. `claude auto-mode config` prints the result. See
-[Configure auto mode](https://code.claude.com/docs/en/auto-mode-config).
 
 ### Skills
 
@@ -180,7 +152,7 @@ Lost work or a merged PR can't.
 | Merging a PR: `gh pr merge`, `gh api …/merge` | yes | yes | yes |
 | Reading `.env` and `.env.*`, in any folder | yes | yes | from the shell and MCP tools |
 | Editing the gate: `.leash/hooks/`, `scripts/check.sh` and `.claude/settings*.json` | yes | yes, plus `.github/hooks/` and `.codex/` settings | yes, plus `.github/hooks/` and `.codex/` settings |
-| Force pushes | only by auto mode, unless you ask for one | yes | yes |
+| Force pushes | only in auto mode, unless you ask for one | yes | yes |
 
 These rules stop mistakes, not a determined bypass. What they can't block:
 
@@ -192,9 +164,6 @@ These rules stop mistakes, not a determined bypass. What they can't block:
 - **Claude Code:** rules match how a command is usually written. `/bin/rm -rf`, `bash -c "…"` or
   `git -C dir clean` get past them and are left to the permission mode. In the other direction,
   any git command that contains ` --hard` is blocked, even in a commit message.
-- **Claude Code, force pushes:** Leash has no rule for them. [Auto mode](#auto-mode-and-plan-mode)
-  blocks them, and the manual and accept-edits modes ask you first. Nothing stops them in
-  `bypassPermissions` mode, or if you have an allow rule such as `Bash(git push *)`.
 - **Codex:** rules only match how a command starts, so `gh api …/merge`, `git checkout HEAD -- …`
   and edits to the gate files depend on the `guard.sh` hook. It doesn't run until you trust the
   project and approve it with `/hooks`, and Codex doesn't call it for every tool.

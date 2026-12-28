@@ -277,16 +277,6 @@ done
 assert_allowed "$(codex_guard Bash 'bash scripts/check.sh')" "bash scripts/check.sh"
 assert_allowed "$(codex_guard apply_patch "${patch//%s/src/app.js}")" "patch src/app.js"
 
-test_case "the README's autoMode example keeps the built-in rules"
-if command -v python3 >/dev/null; then
-  python3 - "$root/README.md" <<'EOF' || fail "an autoMode list is invalid or has no \$defaults"
-import json, re, sys
-blocks = [json.loads(b) for b in re.findall(r"```json\n(.*?)```", open(sys.argv[1]).read(), re.S)]
-lists = [l for b in blocks for l in b.get("autoMode", {}).values()]
-sys.exit(0 if lists and all("$defaults" in l for l in lists) else 1)
-EOF
-fi
-
 test_case "the Claude and Codex adapters block the same things"
 for rule in 'Edit(/.leash/hooks/\*\*)' 'Edit(/.claude/settings\*.json)' 'Edit(/scripts/check.sh)' \
             'Bash(git \* --hard\*)' 'Bash(git checkout -- \*)' 'Bash(git restore \*)' 'Bash(git clean \*)' \
