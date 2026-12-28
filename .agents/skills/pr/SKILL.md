@@ -11,13 +11,13 @@ them in the body.
 2. The issue is the number the branch name starts with (`<n>-<slug>`). Read it with
    `gh issue view <n>`. If the branch has no number, ask the user which issue it is (or none).
 3. Check the Definition of Done in `AGENTS.md`. If there is no `verify` report, or the code
-   changed after it, run the `verify` skill now. If something else is missing, tell the user
-   and stop.
+   changed after it, run the `verify` skill now. If it says "Not met" for any point, or something
+   else is missing, tell the user and stop.
 4. Propose: 3 PR titles (Conventional Commits, different types) and the PR body:
    - what was done and why, what was ruled out and why;
    - how to test it, the risk level, and a `bash scripts/check.sh` summary;
-   - the report from the `verify` skill, under a "Verification" heading. If it says "Not
-     verified", keep that and the reason. `gh` can't upload images: give the user the path of
+   - the report from the `verify` skill, under a "Verification" heading. Keep every
+     "Not verified" and its reason. `gh` can't upload images: give the user the path of
      each screenshot to attach;
    - `Closes #<n>`, plus the user's notes, if any.
    Also propose, if any: an ADR in `docs/decisions/` for a structural decision, or one line

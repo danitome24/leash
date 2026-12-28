@@ -64,6 +64,7 @@ for agent in claude codex copilot; do
   install --agent "$agent" --dir "$d" || fail "install failed"
   assert_contains "$d" .agents/skills/verify/SKILL.md "^name: verify$"
   assert_contains "$d" .agents/skills/verify/SKILL.md "^- Start: TODO(verify)"
+  assert_contains "$d" .agents/skills/verify/SKILL.md "use its acceptance criteria"
   assert_contains "$d" .agents/skills/pr/SKILL.md "report from the \`verify\` skill"
   assert_contains "$d" AGENTS.md "^- \[ \] The \`/verify\` output"
   assert_output "TODO(verify)"
