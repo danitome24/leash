@@ -1,0 +1,3 @@
+# Drafts are temporary: a human moves the approved ones to tests/acceptance/.
+*
+!.gitignore

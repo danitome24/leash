@@ -36,7 +36,8 @@ This file is an INDEX, not an encyclopedia. Target: < 100 lines.
 2. Sessions start in plan mode: explore the code and the relevant docs, then propose a plan
    with a risk level (low / medium / high). Don't edit until the plan is approved.
 3. If the plan doesn't fit in one session, don't start: propose how to split the issue.
-4. Implement in small steps, verifying each one.
+4. Draft the acceptance tests with the `acceptance-tests` skill and stop until the user approves
+   them (skip it if behavior doesn't change). Then implement in small steps, verifying each one.
 5. If a decision contradicts docs/ or isn't covered by them, stop and ask.
 6. Finish with the `pr` skill.
 
@@ -49,7 +50,8 @@ A task is NOT done until:
 
 ## Rules that can't be checked automatically
 <!-- Only judgment/intent. If a rule can be automated, move it to a hook/linter. -->
-- Don't modify existing tests to make them pass; if a test looks wrong, say so and ask.
+- `tests/acceptance/` is blocked for you: if one of those tests looks wrong, use the
+  `acceptance-tests` skill. Don't modify other existing tests to make them pass either: ask.
 - Don't add new dependencies without mentioning them in the plan.
 - ...
 

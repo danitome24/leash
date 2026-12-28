@@ -60,6 +60,7 @@
     <div class="kicker">Docs</div>
     <a href="#install">Install</a>
     <a href="#working">Working on an issue</a>
+    <a href="#acceptance">Acceptance tests</a>
     <a href="#stop-gate">The Stop gate</a>
     <a href="#blocked">Blocked commands</a>
     <a href="#review">Review by risk</a>
@@ -97,14 +98,26 @@
 
     <section id="working">
       <h2>Working on an issue</h2>
+      <p>Issue → Plan → Acceptance tests → Implement → Review → PR.</p>
       <ol>
         <li><b>Write an issue.</b> What, why and acceptance criteria.</li>
         <li><b>Start a session for it</b>, ideally in its own worktree so several issues can run in parallel. With Claude Code: <code>claude --worktree 42-login-oauth</code>. With other agents: <code>git worktree add ../myproject-42 -b 42-login-oauth</code> and start it there. Then: <em>"work on #42"</em>.</li>
         <li><b>Approve the plan.</b> Start in plan mode (Claude Code does by default; in Codex and Copilot use <code>/plan</code>). The agent reads the issue and the docs and proposes a plan with a risk level. If the work is too big for one session, it proposes how to split the issue.</li>
+        <li><b>Approve the acceptance tests.</b> The agent drafts the few tests that say the issue is done, shows which fail today and stops. You move them to <code>tests/acceptance/</code>, where <a href="#acceptance">it can't edit them</a>.</li>
         <li><b>Let it run</b>, behind the <a href="#stop-gate">Stop gate</a>.</li>
         <li><b>Review by risk.</b> Read the tests first.</li>
         <li><b>Ship it with the <code>pr</code> skill.</b> It checks the Definition of Done, suggests a title and body, and opens the PR with <code>Closes #42</code>. A human always merges.</li>
       </ol>
+    </section>
+
+    <section id="acceptance">
+      <h2>Acceptance tests</h2>
+      <p>They are shorter to review than the whole change, and they check the result the way a user would. Once you approve them, the agent can read and run them but not change them.</p>
+      <p><b>Approving them.</b> The agent can't create files in <code>tests/acceptance/</code> either, so the <code>acceptance-tests</code> skill writes them in <code>tests/acceptance-draft/</code>, which git ignores. When you're happy with them, run this yourself from the project's root and tell the agent to implement:</p>
+      <pre class="block">mv -i tests/acceptance-draft/* tests/acceptance/
+git add tests/acceptance &amp;&amp; git commit -m "test: acceptance tests for #42"</pre>
+      <p><b>With the Stop gate.</b> These tests fail until the feature exists. While they are ignored drafts and nothing else has changed, the gate has nothing to verify, so the agent can stop and wait for you. Once you move them, it keeps the agent working until they pass, as long as <code>scripts/check.sh</code> runs them. If your test runner finds every test in the repo, exclude <code>tests/acceptance-draft/</code> in its configuration.</p>
+      <p><b>When a test is wrong,</b> edit it yourself, or ask the agent for a corrected copy in <code>tests/acceptance-draft/</code> with the same name, compare both and move it with the same command, which asks before replacing. Commit it on its own and say why.</p>
     </section>
 
     <section id="stop-gate">
@@ -131,6 +144,7 @@
         <div><b>Merge a PR</b><span><code>gh pr merge</code>, <code>gh api …/merge</code></span></div>
         <div><b>Read secrets</b><span><code>.env</code> and <code>.env.*</code>, in any folder</span></div>
         <div><b>Edit the gate</b><span><code>.leash/hooks/</code>, <code>scripts/check.sh</code> and the agents' settings</span></div>
+        <div><b>Change approved tests</b><span><code>tests/acceptance/</code>: it can read and run them, and <a href="#acceptance">propose changes</a></span></div>
         <div><b>Force push</b><span>In Codex and Copilot. Claude Code's auto mode already blocks it unless you ask for one.</span></div>
       </div>
       <p>These rules stop mistakes, not a determined bypass: a script that does the same thing gets through. In Codex, part of them only works once you approve the hooks with <code>/hooks</code>. The README lists <a href="https://github.com/danitome24/leash#blocked-commands">what each agent can't block</a>.</p>
@@ -153,6 +167,7 @@
       <h2>Skills</h2>
       <p>Call them as <code>/review</code> in Claude Code and Copilot, or <code>$review</code> in Codex.</p>
       <div class="defs">
+        <div><b><code>acceptance-tests</code></b><span>Drafts the acceptance tests of an issue before the code exists, shows which fail and stops for your review.</span></div>
         <div><b><code>review</code></b><span>A reviewer subagent with a clean context reviews the branch against its issue. You see its report, plus the agent's opinion on each finding.</span></div>
         <div><b><code>pr</code></b><span>Checks the Definition of Done, proposes the PR, then commits, pushes and opens it. Only runs when you ask for it.</span></div>
         <div><b><code>docs-sync</code></b><span>Finds docs that no longer match the code. Run it weekly or before a release.</span></div>
@@ -165,6 +180,7 @@
       <div class="defs">
         <div><b>Instructions</b><span><code>AGENTS.md</code> and <code>docs/</code></span></div>
         <div><b>Verification</b><span><code>scripts/check.sh</code>, <code>scripts/format.sh</code> and a CI workflow</span></div>
+        <div><b>Acceptance tests</b><span><code>tests/acceptance/</code> and <code>tests/acceptance-draft/</code></span></div>
         <div><b>Stop gate</b><span><code>.leash/hooks/verify.sh</code></span></div>
         <div><b>Skills</b><span><code>.agents/skills/</code></span></div>
         <div><b>Reviewer</b><span><code>.agents/agents/reviewer.md</code></span></div>

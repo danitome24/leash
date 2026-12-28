@@ -60,8 +60,8 @@ Leash doesn't update itself: once installed, every file is yours.
 ## How you work with it
 
 ```
-Issue  →  Plan  →  Implement  →  Review  →  PR  →  You merge
-          (plan mode)  (gated)    (by risk)
+Issue  →  Plan  →  Acceptance tests  →  Implement  →  Review  →  PR  →  You merge
+      (plan mode)  (you approve them)    (gated)    (by risk)
 ```
 
 1. **Write an issue.** What, why and acceptance criteria.
@@ -77,23 +77,68 @@ Issue  →  Plan  →  Implement  →  Review  →  PR  →  You merge
    use `/plan`), so the agent can't edit anything yet. It reads the issue and the docs and
    proposes a plan with a **risk level**. If the work is too big for one session, it proposes
    how to split the issue.
-4. **Let it run.** When the agent tries to stop, the changed files get formatted and
+4. **Approve the acceptance tests.** Before writing code, the agent drafts the few tests that say
+   the issue is done, shows which fail today and stops. You review them and move them to
+   `tests/acceptance/`, where [the agent can't edit them](#acceptance-tests).
+5. **Let it run.** When the agent tries to stop, the changed files get formatted and
    `scripts/check.sh` runs every check and lists the ones that failed. While any fails, the agent
    can't stop (after 3 failed attempts it stops and hands control back to you). Dangerous
    commands stay blocked.
-5. **Review by risk** (see below). Read the tests first.
-6. **Ship it with the `pr` skill.** It checks the Definition of Done, suggests a title and
+6. **Review by risk** (see below). Read the tests first.
+7. **Ship it with the `pr` skill.** It checks the Definition of Done, suggests a title and
    body and opens the PR with `Closes #42`. A human always merges.
 
 ### Skills
 
 | Skill | What it does |
 |---|---|
+| `acceptance-tests` | Drafts the acceptance tests of an issue before the code exists, shows which fail and stops for your review. |
 | `review` | A reviewer subagent with a clean context reviews the branch against its issue. You see its report, plus the agent's opinion on each finding. |
 | `pr` | Checks the Definition of Done, proposes the PR, then commits, pushes and opens it. Only runs when you ask for it. |
 | `docs-sync` | Finds docs that no longer match the code. Run it weekly or before a release. |
 
 Call them as `/review` in Claude Code and Copilot, or `$review` in Codex.
+
+### Acceptance tests
+
+They are shorter to review than the whole change, and they check the result the way a user would.
+Once you approve them, the agent can read and run them but not change them, so it can't make a test
+pass by editing it.
+
+**Approving them.** The agent can't create files in `tests/acceptance/` either, so it writes them in
+`tests/acceptance-draft/`. When you're happy with them, run this yourself from the project's root:
+
+```bash
+mv -i tests/acceptance-draft/* tests/acceptance/
+git add tests/acceptance && git commit -m "test: acceptance tests for #42"
+```
+
+Then tell the agent to implement. To reject them, say what to change or delete the drafts.
+
+**Working with the Stop gate.** These tests fail until the feature exists, and that's the point:
+
+- **While they are drafts,** git ignores them. With no other changes in the working tree the gate
+  has nothing to verify, so the agent can stop and wait for you. That's why this step comes before
+  any code. They can't be committed by accident or reach CI either.
+- **Once you move them,** the gate keeps the agent working until they pass. This needs
+  `scripts/check.sh` to run them: if your test command doesn't pick up `tests/acceptance/`,
+  [add a `run` line](#changing-the-gate). If they take over about 2 minutes, run them in CI instead:
+  the gate won't check them, but the PR will.
+- **If your test runner finds every test in the repo,** exclude `tests/acceptance-draft/` in its
+  configuration. Otherwise a draft written halfway through an issue makes the check fail.
+
+**When a test is wrong.** Sometimes the test is the bug, or the requirement changed:
+
+1. Edit it yourself in `tests/acceptance/`, or ask the agent for a corrected copy in
+   `tests/acceptance-draft/` with the same name.
+2. If the agent wrote it, compare them with
+   `diff tests/acceptance/<file> tests/acceptance-draft/<file>` and move it with the same `mv -i`,
+   which asks before replacing.
+3. Commit it on its own and say why. `git log -- tests/acceptance` then shows every change to
+   what "done" means.
+
+If this happens in the middle of the work, the gate may send the agent back before it hands control
+to you, because the old test still fails.
 
 ### Review by risk
 
@@ -113,6 +158,7 @@ Call them as `/review` in Claude Code and Copilot, or `$review` in Codex.
 | Stop gate | `.leash/hooks/verify.sh` | `.claude/settings.json` | `.github/hooks/leash.json` | `.codex/hooks.json` |
 | [Blocked commands](#blocked-commands) | | `permissions.deny` in `.claude/settings.json` | `.leash/hooks/guard.sh` | `.codex/rules/leash.rules` and `.leash/hooks/guard.sh` |
 | Verification | `scripts/check.sh`, `scripts/format.sh`, CI | | | |
+| [Acceptance tests](#acceptance-tests) | `tests/acceptance/`, `tests/acceptance-draft/` | | | |
 
 The reviewer files for each agent are generated from `.agents/agents/reviewer.md` when you
 install. If you change the source later, copy the change to them (or delete them and run the
@@ -129,6 +175,7 @@ Lost work or a merged PR can't.
 | Merging a PR: `gh pr merge`, `gh api …/merge` | yes | yes | yes |
 | Reading `.env` and `.env.*`, in any folder | yes | yes | from the shell and MCP tools |
 | Editing the gate: `.leash/hooks/`, `scripts/check.sh` and `.claude/settings*.json` | yes | yes, plus `.github/hooks/` and `.codex/` settings | yes, plus `.github/hooks/` and `.codex/` settings |
+| Changing the approved tests in `tests/acceptance/` | yes | yes | yes |
 | Force pushes | auto mode blocks them unless you ask for one | yes | yes |
 
 These rules stop mistakes, not a determined bypass. What they can't block:
@@ -136,14 +183,16 @@ These rules stop mistakes, not a determined bypass. What they can't block:
 - **All agents:** they look at the command's text, so a script that does the same thing gets
   through (`python -c "open('scripts/check.sh', 'w')"`, a `make` target that runs `rm -rf`). So
   does a search of a whole folder that happens to include a `.env`.
-- **All agents:** the files your check depends on, such as `package.json` scripts or the tests
-  themselves. Look at those in the diff.
+- **All agents:** the files your check depends on, such as `package.json` scripts, test
+  helpers and configuration, or the tests outside `tests/acceptance/`. Look at those in the diff.
 - **Claude Code:** rules match how a command is usually written. `/bin/rm -rf`, `bash -c "…"` or
   `git -C dir clean` get past them and are left to the permission mode. In the other direction,
-  any git command that contains ` --hard` is blocked, even in a commit message.
+  any git command that contains ` --hard` is blocked, even in a commit message. In
+  `tests/acceptance/` they cover the edit tools, redirections and the usual `sed`, `tee`, `mv`, `cp`
+  and `rm`, but not `git mv`, `git rm` or `rm -r tests`.
 - **Codex:** rules only match how a command starts, so `gh api …/merge`, `git checkout HEAD -- …`
-  and edits to the gate files depend on the `guard.sh` hook. It doesn't run until you trust the
-  project and approve it with `/hooks`, and Codex doesn't call it for every tool.
+  and edits to the gate files or `tests/acceptance/` depend on the `guard.sh` hook. It doesn't run
+  until you trust the project and approve it with `/hooks`, and Codex doesn't call it for every tool.
 - **GitHub Copilot:** `guard.sh` is the only layer. If it times out, Copilot runs the command.
 
 For a hard limit, use your agent's sandbox, and protect `main` on GitHub so that a PR needs a

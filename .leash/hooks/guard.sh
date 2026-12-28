@@ -4,6 +4,7 @@
 #   - merging a PR: gh pr merge, gh api .../merge
 #   - reading .env files
 #   - editing the gate itself: .leash/hooks/, scripts/check.sh and the agents' settings and hooks
+#   - editing the approved acceptance tests: tests/acceptance/
 # plus force pushes, which Claude's auto mode already blocks.
 # It reads the command text, so it stops mistakes, not a determined bypass (e.g. a Python script
 # that writes to scripts/check.sh).
@@ -101,6 +102,8 @@ check_command() {
       gsub(/\001/, " ", p)
       if (p !~ /^[\/~]/) p = dir p
       while (gsub(/\/\.?\//, "/", p)) ;
+      while (match(p, /(^|\/)(\.?[^.\/][^\/]*)\/\.\.(\/|$)/))  # a/../b is b
+        p = substr(p, 1, RSTART - 1) (substr(p, RSTART, 1) == "/" ? "/" : "") substr(p, RSTART + RLENGTH)
       return p
     }
     function is_gate(p) {
@@ -109,9 +112,12 @@ check_command() {
              p ~ /(^|\/)\.claude\/settings[^\/]*\.json$/ || p ~ /(^|\/)\.github\/hooks(\/.*)?$/ ||
              p ~ /(^|\/)\.codex(\/(hooks\.json|config\.toml|rules(\/.*)?)?)?$/
     }
+    function is_acceptance(p) { return path(p) ~ /(^|\/)tests\/acceptance\*?(\/.*)?$/ }
+    # Why a file cannot be edited, or "" if it can.
+    function locked(p) { return is_gate(p) ? gate : is_acceptance(p) ? acceptance : "" }
     function is_env(p) { return p ~ /(^|[\/@:])\.env(\.[A-Za-z0-9_-]+)*$/ }
 
-    function check(s,   n, w, i, name, sub_, quoted, r, f, inplace, writes, last) {
+    function check(s,   n, w, i, name, sub_, quoted, r, f, inplace, writes, last, removes, moves, end) {
       cmd = s; sub(/^ +/, "", cmd)
       # Skip what can come before the command itself.
       while (strip("^[{!] +") || strip("^(if|then|else|elif|while|until|do) +") ||
@@ -156,12 +162,19 @@ check_command() {
       for (i = 2; i <= n; i++)
         if (w[i] ~ /^--in-place/ || w[i] ~ /^-[a-zA-Z0-9]*i/) inplace = 1
       # Commands that write to every path they name, and to the last one only.
-      writes = name ~ /^(tee|rm|unlink|shred|mv|truncate|patch)$/ || (name == "git" && sub_ ~ /^(rm|mv)$/) ||
+      writes = name ~ /^(tee|rm|unlink|shred|mv|truncate|patch)$/ || (name == "git" && sub_ ~ /^(rm|mv|checkout)$/) ||
                (name ~ /^(sed|perl|ruby)$/ && inplace)
       last = name ~ /^(cp|ln|install|rsync)$/
+      removes = name == "rm" || (name == "git" && sub_ == "rm")
+      moves = name == "mv" || (name == "git" && sub_ == "mv")
+      # The last argument, not counting redirections such as 2>/dev/null.
+      for (end = 1; end < n && w[end + 1] !~ /^[<>]$/; end++) ;
+      if (end < n && w[end] ~ /^[0-9]$/) end--
       for (i = 1; i <= n; i++) {
-        if (w[i - 1] == ">" ? is_gate(w[i]) : (writes || (last && i == n)) && is_gate(w[i])) found(gate)
-        if (name == "dd" && w[i] ~ /^of=/ && is_gate(substr(w[i], 4))) found(gate)
+        if (w[i - 1] == ">" || writes || (last && i == end)) found(locked(w[i]))
+        if (name == "dd" && w[i] ~ /^of=/) found(locked(substr(w[i], 4)))
+        # Removing or moving all of tests/ takes the acceptance tests with it.
+        if (i > 1 && (removes || (moves && i < end)) && path(w[i]) ~ /(^|\/)tests(\/\*?)?$/) found(acceptance)
         # Text that only mentions .env is fine: echo, printf and commit messages.
         if (is_env(w[i]) && (w[i - 1] ~ /^[<>]$/ || (name !~ /^(echo|printf)$/ && !(name == "git" && sub_ == "commit"))))
           found("reading .env files")
@@ -171,11 +184,12 @@ check_command() {
     { text = text (NR > 1 ? "\n" : "") $0 }
     END {
       gate = "only a human edits the gate (.leash/hooks, scripts/check.sh, agent settings). Propose the change instead"
+      acceptance = "only a human edits tests/acceptance. Write the test in tests/acceptance-draft and ask the user to move it"
       if (mode == "paths") {
         n = split(text, paths, "\n")
         for (k = 1; k <= n; k++) {
           if (is_env(paths[k])) found("reading .env files")
-          if (edits && is_gate(paths[k])) found(gate)
+          if (edits) found(locked(paths[k]))
         }
       } else {
         split_commands(text)

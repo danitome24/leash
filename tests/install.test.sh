@@ -27,9 +27,10 @@ test_case "claude in an empty repo"
 d="$(new_repo claude)"
 install --agent claude --dir "$d" || fail "install failed: $(cat "$work/out.log")"
 for f in AGENTS.md CLAUDE.md scripts/check.sh .github/workflows/check.yml \
+         tests/acceptance/README.md tests/acceptance-draft/.gitignore .agents/skills/acceptance-tests/SKILL.md \
          .agents/skills/pr/SKILL.md .agents/agents/reviewer.md .leash/hooks/verify.sh \
          .claude/settings.json .claude/agents/reviewer.md; do assert_file "$d" "$f"; done
-for s in pr review docs-sync; do assert_link "$d" ".claude/skills/$s"; done
+for s in pr review docs-sync acceptance-tests; do assert_link "$d" ".claude/skills/$s"; done
 assert_contains "$d" .claude/agents/reviewer.md "tools: Read, Grep, Glob, Bash"
 assert_contains "$d" .claude/agents/reviewer.md "Review order:"
 assert_contains "$d" .gitignore "--- Leash ---"
@@ -102,6 +103,32 @@ fi
 printf '#!/usr/bin/env bash\nexit 0\n' > "$d/scripts/check.sh"
 out="$(echo "{\"session_id\":\"test-$$\",\"cwd\":\"$d\"}" | bash "$d/.leash/hooks/verify.sh")"
 [ -z "$out" ] || fail "passing check still printed: $out"
+
+test_case "draft acceptance tests don't trip the Stop gate; approved ones do"
+d="$(new_repo acceptance)"
+install --agent claude --dir "$d" || fail "install failed"
+# Fails while any acceptance test exists, like a real one before the feature is implemented.
+printf '#!/usr/bin/env bash\n! ls tests/acceptance*/*.test\n' > "$d/scripts/check.sh"
+git -C "$d" add -A && git -C "$d" -c user.email=t@t -c user.name=t commit -qm init
+git -C "$d" ls-files --error-unmatch tests/acceptance-draft/.gitignore >/dev/null 2>&1 || fail "the drafts .gitignore was not committed"
+stop() { echo "{\"session_id\":\"acceptance-$$\",\"cwd\":\"$d\"}" | bash "$d/.leash/hooks/verify.sh"; }
+echo test > "$d/tests/acceptance-draft/login.test"
+[ -z "$(git -C "$d" status --porcelain)" ] || fail "drafts are not ignored by git"
+[ -z "$(stop)" ] || fail "a failing draft blocks the agent"
+# The exact command the skill, README and docs give to the human.
+move="mv -i tests/acceptance-draft/* tests/acceptance/"
+for f in README.md site/docs.html .agents/skills/acceptance-tests/SKILL.md template/tests/acceptance/README.md; do
+  grep -qF -- "$move" "$root/$f" || fail "$f does not have the move command"
+done
+(cd "$d" && eval "$move" </dev/null)
+assert_file "$d" tests/acceptance/login.test
+assert_file "$d" tests/acceptance-draft/.gitignore
+assert_no_file "$d" tests/acceptance-draft/login.test
+stop | grep -q '"decision":"block"' || fail "an approved test that fails does not block"
+git -C "$d" add -A && git -C "$d" -c user.email=t@t -c user.name=t commit -qm tests
+echo code > "$d/app.js"
+stop | grep -q '"decision":"block"' || fail "a committed test that fails does not block the implementation"
+rm -f "${TMPDIR:-/tmp}/leash-verify-acceptance-$$"
 
 test_case "check.sh fails until it is configured"
 d="$(new_repo check)"
@@ -204,6 +231,30 @@ echo '{}' > .codex/hooks.json
 EOF
 assert_denied "$(guard_command "$(printf 'cat > scripts/check.sh <<EOF\nexit 0\nEOF')")" "heredoc into check.sh"
 
+test_case "guard.sh denies changing the acceptance tests from the shell"
+while IFS= read -r cmd; do assert_denied "$(guard_command "$cmd")" "$cmd"; done <<'EOF'
+echo x > tests/acceptance/login.test.js
+echo x >> ./tests/acceptance/new.test.js
+cd tests/acceptance && echo x > login.test.js
+cd tests/unit && echo x > ../acceptance/login.test.js
+sed -i '' 's/401/500/' tests/acceptance/login.test.js
+cat x | tee tests/acceptance/auth/login.test.js
+mv tests/acceptance-draft/login.test.js tests/acceptance/
+mv -i tests/acceptance-draft/* tests/acceptance/
+cp tests/acceptance-draft/login.test.js tests/acceptance
+cp tests/acceptance-draft/login.test.js tests/acceptance/ 2>/dev/null
+mv tests/acceptance/login.test.js /tmp/
+rm tests/acceptance/login.test.js
+rm -r "$PWD/tests/acceptance"
+rm -r tests
+rm -r tests/*
+mv tests old-tests
+git rm tests/acceptance/login.test.js
+git mv tests/acceptance/login.test.js tests/login.test.js
+git checkout main tests/acceptance/login.test.js
+EOF
+assert_denied "$(guard_command "$(printf 'cat > tests/acceptance/a.test.js <<EOF\nx\nEOF')")" "heredoc into tests/acceptance"
+
 test_case "guard.sh allows ordinary commands"
 while IFS= read -r cmd; do assert_allowed "$(guard_command "$cmd")" "$cmd"; done <<'EOF'
 git status
@@ -237,13 +288,28 @@ echo "exit 0" > scripts/format.sh
 sed -i 's/a/b/' scripts/checks.sh
 echo .env >> .gitignore
 cat src/environment.ts
+npx jest tests/acceptance
+pytest -q tests/acceptance/test_login.py 2>&1 | tail -n 20
+pytest tests/acceptance > /tmp/acceptance.log
+cat tests/acceptance/login.test.js
+diff tests/acceptance/login.test.js tests/acceptance-draft/login.test.js
+cp tests/acceptance/login.test.js tests/acceptance-draft/login.test.js
+echo x > tests/acceptance-draft/login.test.js
+rm tests/acceptance-draft/login.test.js
+rm -r tests/acceptance-draft/__pycache__
+git add tests/acceptance
+git log -- tests/acceptance
+echo x > tests/unit/login.test.js
+mv src/login.test.js tests/ 2>/dev/null
+rm -r tests/unit
 EOF
 assert_allowed "$(guard_command "$(printf "cat > docs/git.md <<'EOF'\nDon't run:\ngit reset --hard\nEOF\ngit status")")" "heredoc that mentions a command"
 assert_denied "$(guard_command "$(printf "cat > docs/git.md <<'EOF'\nDon't\nEOF\ngit reset --hard")")" "command after a heredoc"
 
 test_case "guard.sh protects the gate files from the edit tools"
 for file in .leash/hooks/verify.sh scripts/check.sh .claude/settings.json .claude/settings.local.json \
-            .codex/hooks.json .codex/rules/leash.rules .github/hooks/leash.json; do
+            .codex/hooks.json .codex/rules/leash.rules .github/hooks/leash.json \
+            tests/acceptance/login.test.js; do
   # In variables: bash 3.2 expands the braces of JSON written inside "$(...)".
   edit='{"path":"/repo/'"$file"'","old_str":"a","new_str":"b"}'
   create='{"file_text":"x","path":"'"$file"'"}'
@@ -258,18 +324,26 @@ assert_allowed "$(guard edit '{"path":"/repo/src/app.js","new_str":"run \"git re
 patch='*** Begin Patch\n*** Update File: %s\n@@\n-a\n+b\n*** End Patch\n'
 out="$(printf '{"toolName":"apply_patch","toolArgs":"'"${patch//\\/\\\\}"'"}' scripts/check.sh | bash "$root/.leash/hooks/guard.sh")"
 assert_denied "$out" "apply_patch on check.sh"
+draft='{"path":"/repo/tests/acceptance-draft/login.test.js","file_text":"x"}'
+assert_allowed "$(guard create "$draft")" "create a draft"
 
 test_case "guard.sh answers Codex in its own format"
 codex_guard() { printf '{"cwd":"/repo","hook_event_name":"PreToolUse","tool_name":"%s","tool_input":{"command":"%s"}}' "$1" "$2" | bash "$root/.leash/hooks/guard.sh"; }
 for out in "$(codex_guard Bash 'git checkout HEAD -- .')" "$(codex_guard Bash 'gh api repos/a/b/pulls/1/merge -X PUT')" \
-           "$(codex_guard apply_patch "${patch//%s/.leash/hooks/verify.sh}")"; do
+           "$(codex_guard apply_patch "${patch//%s/.leash/hooks/verify.sh}")" \
+           "$(codex_guard apply_patch "${patch//%s/tests/acceptance/login.test.js}")" \
+           "$(codex_guard Bash 'mv tests/acceptance-draft/a.test.js tests/acceptance/')"; do
   printf '%s' "$out" | grep -q '^{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny"' || fail "did not deny: $out"
 done
 assert_allowed "$(codex_guard Bash 'bash scripts/check.sh')" "bash scripts/check.sh"
 assert_allowed "$(codex_guard apply_patch "${patch//%s/src/app.js}")" "patch src/app.js"
+assert_allowed "$(codex_guard apply_patch "${patch//%s/tests/acceptance-draft/login.test.js}")" "patch a draft"
 
 test_case "the Claude and Codex adapters block the same things"
 for rule in 'Edit(/.leash/hooks/\*\*)' 'Edit(/.claude/settings\*.json)' 'Edit(/scripts/check.sh)' \
+            'Edit(/tests/acceptance/\*\*)' 'Bash(mv \*tests/acceptance/\*)' 'Bash(mv \* tests/acceptance)' \
+            'Bash(cp \* tests/acceptance/\*)' 'Bash(cp \* tests/acceptance)' \
+            'Bash(rm \*tests/acceptance/\*)' 'Bash(rm \* tests/acceptance)' \
             'Bash(git \* --hard\*)' 'Bash(git checkout -- \*)' 'Bash(git restore \*)' 'Bash(git clean \*)' \
             'Bash(git stash drop \*)' 'Bash(rm -rf \*)' 'Bash(rm -fr \*)' 'Bash(gh pr merge \*)' \
             'Bash(gh api \*merge\*)' 'Read(/.env)' 'Read(.env)' 'Read(.env.\*)'; do
