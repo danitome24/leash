@@ -196,8 +196,8 @@ status to **Active**, choose the default branch as the target and turn on:
 **Working alone?** Set the required approvals to 0 and leave the Code Owners review off: nobody can
 approve their own PR, and the ones your agent opens with your account are yours. Keep the rest.
 
-**Code owners.** `.github/CODEOWNERS` asks the right people to review changes to the gate, the
-acceptance tests and the dependencies. Replace every `@<OWNER>` in it with users or teams that have
+**Code owners.** `.github/CODEOWNERS` asks the right people to review changes to the gate and
+the dependencies. Replace every `@<OWNER>` in it with users or teams that have
 write access; until you do, GitHub ignores those lines. It only blocks a merge with the Code Owners
 rule on. If you already had a `CODEOWNERS` (in the root, `.github/` or `docs/`), the installer
 leaves it alone, because GitHub reads only one: copy

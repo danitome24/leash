@@ -164,7 +164,7 @@
         <li>An empty <b>Bypass list</b>, so the rules apply to admins too</li>
       </ul>
       <p><b>Working alone?</b> Set the required approvals to 0 and leave the Code Owners review off: nobody can approve their own PR, and the ones your agent opens with your account are yours. Keep the rest.</p>
-      <p><b>Code owners.</b> <code>.github/CODEOWNERS</code> asks the right people to review changes to the gate, the acceptance tests and the dependencies. Replace every <code>@&lt;OWNER&gt;</code> in it with users or teams that have write access; until you do, GitHub ignores those lines. It only blocks a merge with the Code Owners rule on.</p>
+      <p><b>Code owners.</b> <code>.github/CODEOWNERS</code> asks the right people to review changes to the gate and the dependencies. Replace every <code>@&lt;OWNER&gt;</code> in it with users or teams that have write access; until you do, GitHub ignores those lines. It only blocks a merge with the Code Owners rule on.</p>
       <h3>Test it: a PR with a broken test can't be merged</h3>
       <ol>
         <li>Create a branch, break a test on purpose, push it and open a PR (not a draft).</li>
