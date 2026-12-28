@@ -128,6 +128,8 @@ assert_output "^last ran"
 [ "$(tail -n 3 "$work/out.log")" = "$(printf '✗ 2 of 3 checks failed:\n  - false\n  - no-such-command -q')" ] || fail "wrong summary: $(cat "$work/out.log")"
 check "$(printf 'run true\nrun false | cat')" && fail "a failing check in a pipe passed"
 check "$(printf 'run true\nfalse\nrun true')" && fail "a failing command without run passed"
+check "$(printf 'run true\nrun\nrun true')" && fail "a run with no command passed"
+assert_output "with no command"
 
 test_case "verify.sh reports an unconfigured check"
 printf '%s\n' "$template" > "$d/scripts/check.sh"
