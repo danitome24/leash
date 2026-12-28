@@ -45,7 +45,8 @@ Then make it yours (about 10 minutes):
 1. **Tell it how to verify your project.** Open `scripts/check.sh` in your editor and put your
    test, typecheck and lint commands in it. Do it yourself: the agent
    [can't edit this file](#changing-the-gate). Your formatter goes in `scripts/format.sh`.
-   Examples for Node, Python and Go are already in both.
+   Examples for Node, Python and Go are already in both. **Until you do this, the check fails
+   on purpose:** the Stop gate blocks the agent and CI is red, because nothing is being verified.
 2. **Describe your project.** Fill in `AGENTS.md`: what the project is, the repo map, the
    commands. Already have one? Ask the agent to convert it to this format.
 3. **Sign in to the GitHub CLI** (`gh auth login`). The `pr` and `review` skills use it.
@@ -77,8 +78,9 @@ Issue  →  Plan  →  Implement  →  Review  →  PR  →  You merge
    proposes a plan with a **risk level**. If the work is too big for one session, it proposes
    how to split the issue.
 4. **Let it run.** When the agent tries to stop, the changed files get formatted and
-   `scripts/check.sh` runs. While it fails, the agent can't stop (after 3 failed attempts it
-   stops and hands control back to you). Dangerous commands stay blocked.
+   `scripts/check.sh` runs every check and lists the ones that failed. While any fails, the agent
+   can't stop (after 3 failed attempts it stops and hands control back to you). Dangerous
+   commands stay blocked.
 5. **Review by risk** (see below). Read the tests first.
 6. **Ship it with the `pr` skill.** It checks the Definition of Done, suggests a title and
    body and opens the PR with `Closes #42`. A human always merges.
@@ -151,12 +153,16 @@ human approval.
 
 `scripts/check.sh` decides when the agent is done, so only you edit it:
 
-- **The first time:** right after installing, open it in your editor, add your commands, delete
-  the two "not configured" lines at the end, run `bash scripts/check.sh` and commit it.
+- **The first time:** right after installing, open it in your editor, add one `run <command>` line
+  per check, run `bash scripts/check.sh` and commit it. With no `run` line, it always fails.
 - **Later:** ask the agent what to change (a new test suite, another linter). It can read and run
   the file, so it can propose the exact lines. You paste them in and commit.
 
 The same goes for `.leash/hooks/` and the agents' settings.
+
+**Keep it fast.** It runs every time the agent tries to stop, and the hook has a 10-minute
+timeout. Checks that take over about 2 minutes, such as end-to-end tests, belong in CI: add them
+as an extra step in the workflow, not in `scripts/check.sh`.
 
 ## The rules
 

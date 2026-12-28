@@ -5,6 +5,8 @@ check:
   #   - npm ci
   script:
     - bash scripts/check.sh
+    # Slow checks (over ~2 minutes, e.g. end-to-end tests) go here, not in check.sh:
+    # - npm run test:e2e
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

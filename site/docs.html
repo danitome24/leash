@@ -87,7 +87,7 @@
 
       <h3>Make it yours (about 10 minutes)</h3>
       <ol>
-        <li><b>Tell it how to verify your project.</b> Open <code>scripts/check.sh</code> in your editor and put your test, typecheck and lint commands in it. Do it yourself: the agent <a href="#blocked">can't edit this file</a>. Your formatter goes in <code>scripts/format.sh</code>. Examples for Node, Python and Go are already in both.</li>
+        <li><b>Tell it how to verify your project.</b> Open <code>scripts/check.sh</code> in your editor and put your test, typecheck and lint commands in it. Do it yourself: the agent <a href="#blocked">can't edit this file</a>. Your formatter goes in <code>scripts/format.sh</code>. Examples for Node, Python and Go are already in both. <b>Until you do this, the check fails on purpose:</b> the <a href="#stop-gate">Stop gate</a> blocks the agent and CI is red, because nothing is being verified.</li>
         <li><b>Describe your project.</b> Fill in <code>AGENTS.md</code>: what the project is, the repo map, the commands. Already have one? Ask the agent to convert it.</li>
         <li><b>Sign in to the GitHub CLI</b> with <code>gh auth login</code>. The <code>pr</code> and <code>review</code> skills use it.</li>
         <li><b>Codex only:</b> open Codex in the project, trust it, and approve the Leash hooks with <code>/hooks</code>. Codex ignores <code>.codex/</code> until you do.</li>
@@ -111,8 +111,8 @@
       <h2>The Stop gate</h2>
       <p>"Done" means your checks pass. Leash wires <code>scripts/check.sh</code> into the agent's Stop hook.</p>
       <ul class="points">
-        <li><span class="n">1</span><span><b>The agent tries to stop.</b> Changed files get formatted and <code>scripts/check.sh</code> runs.</span></li>
-        <li><span class="n">2</span><span><b>It fails?</b> The agent gets the output and can't stop. It keeps fixing.</span></li>
+        <li><span class="n">1</span><span><b>The agent tries to stop.</b> Changed files get formatted and <code>scripts/check.sh</code> runs every check.</span></li>
+        <li><span class="n">2</span><span><b>It fails?</b> The agent gets the output, ending with the list of failed checks, and can't stop. It keeps fixing.</span></li>
         <li><span class="n">3</span><span><b>Three failed attempts</b> and it hands control back to you instead of looping forever.</span></li>
         <li><span class="n">4</span><span><b><a href="#blocked">Dangerous commands</a> stay blocked</b> the whole time, and so does editing the gate.</span></li>
       </ul>
@@ -135,7 +135,8 @@
       </div>
       <p>These rules stop mistakes, not a determined bypass: a script that does the same thing gets through. In Codex, part of them only works once you approve the hooks with <code>/hooks</code>. The README lists <a href="https://github.com/danitome24/leash#blocked-commands">what each agent can't block</a>.</p>
       <h3>Changing <code>scripts/check.sh</code></h3>
-      <p>It decides when the agent is done, so only you edit it. <b>The first time</b>, add your commands in your editor right after installing, delete the two "not configured" lines at the end, run it and commit it. <b>Later</b>, ask the agent which lines to change: it can read and run the file, but you make the edit.</p>
+      <p>It decides when the agent is done, so only you edit it. <b>The first time</b>, add one <code>run &lt;command&gt;</code> line per check in your editor right after installing, run it and commit it. <b>Later</b>, ask the agent which lines to change: it can read and run the file, but you make the edit.</p>
+      <p><b>Keep it fast.</b> It runs every time the agent tries to stop. Checks that take over about 2 minutes, such as end-to-end tests, belong in CI.</p>
     </section>
 
     <section id="review">
