@@ -22,3 +22,6 @@ jobs:
 
       - name: Full verification
         run: bash scripts/check.sh
+
+      # Slow checks (over ~2 minutes, e.g. end-to-end tests) go here, not in check.sh:
+      # - run: npm run test:e2e

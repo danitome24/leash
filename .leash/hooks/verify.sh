@@ -53,13 +53,17 @@ echo "$attempts" > "$counter"
 
 if [ "$attempts" -ge "$MAX_ATTEMPTS" ]; then
   rm -f "$counter"
-  echo "⚠️  scripts/check.sh still failing after $MAX_ATTEMPTS attempts. Allowing stop: review manually." >&2
+  {
+    echo "⚠️  scripts/check.sh still fails after $MAX_ATTEMPTS attempts. Allowing stop, but this work is NOT verified."
+    echo "--- last lines of output ---"
+    printf '%s\n' "$output" | tail -n 15
+  } >&2
   exit 0
 fi
 
 reason="$(
   echo "Verification (scripts/check.sh) failed. The task is not done."
-  echo "Fix the errors without modifying tests to make them pass. Attempt $attempts/$MAX_ATTEMPTS."
+  echo "Fix what it reports below, without modifying tests to make them pass. Attempt $attempts/$MAX_ATTEMPTS."
   echo "--- last lines of output ---"
   printf '%s\n' "$output" | tail -n 60
 )"

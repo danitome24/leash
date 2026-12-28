@@ -103,6 +103,43 @@ printf '#!/usr/bin/env bash\nexit 0\n' > "$d/scripts/check.sh"
 out="$(echo "{\"session_id\":\"test-$$\",\"cwd\":\"$d\"}" | bash "$d/.leash/hooks/verify.sh")"
 [ -z "$out" ] || fail "passing check still printed: $out"
 
+test_case "check.sh fails until it is configured"
+d="$(new_repo check)"
+install --agent claude --dir "$d" || fail "install failed"
+assert_output "Until you do, the check"
+template="$(cat "$d/scripts/check.sh")"
+# check <lines>: runs the installed check.sh with those lines where the examples are.
+check() {
+  printf '%s\n' "${template%%# Node / TypeScript*}" "$1" "# --- Result${template##*# --- Result}" > "$d/scripts/check.sh"
+  bash "$d/scripts/check.sh" > "$work/out.log" 2>&1
+}
+bash "$d/scripts/check.sh" > "$work/out.log" 2>&1 && fail "unconfigured check passed"
+assert_output "check.sh is not configured"
+assert_output "propose the exact lines to the user"
+
+test_case "check.sh runs every check and ends with the failed ones"
+check "$(printf 'run true\nrun echo second')" || fail "passing checks failed: $(cat "$work/out.log")"
+assert_output "All checks passed (2)"
+check "$(printf 'run true\nrun false\nrun echo last ran')" && fail "one failing check passed"
+assert_output "^last ran"
+[ "$(tail -n 2 "$work/out.log")" = "$(printf '✗ 1 of 3 checks failed:\n  - false')" ] || fail "wrong summary: $(cat "$work/out.log")"
+check "$(printf 'run false\nrun no-such-command -q\nrun echo last ran')" && fail "several failing checks passed"
+assert_output "^last ran"
+[ "$(tail -n 3 "$work/out.log")" = "$(printf '✗ 2 of 3 checks failed:\n  - false\n  - no-such-command -q')" ] || fail "wrong summary: $(cat "$work/out.log")"
+check "$(printf 'run true\nrun false | cat')" && fail "a failing check in a pipe passed"
+check "$(printf 'run true\nfalse\nrun true')" && fail "a failing command without run passed"
+
+test_case "verify.sh reports an unconfigured check"
+printf '%s\n' "$template" > "$d/scripts/check.sh"
+for attempt in 1 2; do
+  out="$(echo "{\"session_id\":\"unconfigured-$$\",\"cwd\":\"$d\"}" | bash "$d/.leash/hooks/verify.sh")"
+  printf '%s' "$out" | grep -q "^{\"decision\":\"block\".*Attempt $attempt/3.*not configured.*propose the exact lines" || fail "attempt $attempt: $out"
+done
+out="$(echo "{\"session_id\":\"unconfigured-$$\",\"cwd\":\"$d\"}" | bash "$d/.leash/hooks/verify.sh" 2> "$work/out.log")"
+[ -z "$out" ] || fail "still blocks after the last attempt: $out"
+assert_output "NOT verified"
+assert_output "check.sh is not configured"
+
 # guard <tool> <args as JSON>: what guard.sh answers. Copilot format; sends the arguments both as
 # an object and as a JSON string, and fails if the two answers differ.
 guard() {
