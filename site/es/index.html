@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leash: guardarraíles para agentes de programación con IA (Claude Code, Codex, Copilot)</title>
+<meta name="description" content="Leash es un flujo de trabajo open source para Claude Code, Codex y GitHub Copilot. Deja que el agente trabaje solo: tus tests, el typecheck y el lint deciden cuándo ha terminado.">
+<link rel="canonical" href="https://danitome24.github.io/leash/es/">
+<link rel="alternate" hreflang="en" href="https://danitome24.github.io/leash/">
+<link rel="alternate" hreflang="es" href="https://danitome24.github.io/leash/es/">
+<link rel="alternate" hreflang="x-default" href="https://danitome24.github.io/leash/">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0e0f12">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Leash">
+<meta property="og:locale" content="es_ES">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:url" content="https://danitome24.github.io/leash/es/">
+<meta property="og:title" content="Leash: ponle correa a tu agente de programación">
+<meta property="og:description" content="Guardarraíles para Claude Code, Codex y GitHub Copilot. Deja que el agente trabaje solo: las comprobaciones de tu proyecto deciden cuándo ha terminado.">
+<meta property="og:image" content="https://danitome24.github.io/leash/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Leash: ponle correa a tu agente de programación">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Leash: ponle correa a tu agente de programación">
+<meta name="twitter:description" content="Guardarraíles para Claude Code, Codex y GitHub Copilot. Deja que el agente trabaje solo: las comprobaciones de tu proyecto deciden cuándo ha terminado.">
+<meta name="twitter:image" content="https://danitome24.github.io/leash/og.png">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Leash",
+  "description": "Un flujo de trabajo open source que pone controles automáticos a los agentes de programación con IA (Claude Code, Codex, GitHub Copilot): el agente no puede terminar mientras fallen los tests, el typecheck o el lint.",
+  "url": "https://danitome24.github.io/leash/es/",
+  "image": "https://danitome24.github.io/leash/og.png",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "macOS, Linux",
+  "license": "https://opensource.org/licenses/MIT",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "codeRepository": "https://github.com/danitome24/leash",
+  "author": { "@type": "Person", "name": "danitome24", "url": "https://github.com/danitome24" }
+}
+</script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="./">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#16181d"/><path d="M8 22c0-7 4-12 10-12a5 5 0 0 1 0 10h-4" fill="none" stroke="#c8f169" stroke-width="3" stroke-linecap="round"/></svg>
+      Leash
+    </a>
+    <ul>
+      <li><a href="docs.html">Docs</a></li>
+      <li><a href="../" lang="en" hreflang="en">English</a></li>
+    </ul>
+    <a class="gh" href="https://github.com/danitome24/leash">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      GitHub
+    </a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Guardarraíles para Claude Code · Codex · GitHub Copilot</p>
+    <h1>Ponle <em>correa</em> a tu agente de programación.</h1>
+    <p class="lede">Déjalo trabajar solo y que las comprobaciones de tu proyecto decidan cuándo ha terminado. El agente no puede dar una tarea por hecha mientras fallen los tests, el typecheck o el lint.</p>
+
+    <div class="install">
+      <div class="agents" role="group" aria-label="Agentes para los que instalar">
+        <button class="agent" data-agent="claude" aria-pressed="true">Claude Code</button>
+        <button class="agent" data-agent="codex" aria-pressed="false">Codex</button>
+        <button class="agent" data-agent="copilot" aria-pressed="false">GitHub Copilot</button>
+      </div>
+      <div class="cmd">
+        <pre id="cmd"></pre>
+        <button class="copy" id="copy">Copiar</button>
+      </div>
+      <small>Ejecútalo en la carpeta de tu proyecto. Nunca sobrescribe un archivo. <a href="docs.html#install">Opciones de instalación →</a></small>
+    </div>
+  </div>
+</header>
+
+<section id="why">
+  <div class="wrap">
+    <div class="kicker">Por qué Leash</div>
+    <h2>Dedica tu esfuerzo al entorno,<br>no a vigilar el chat.</h2>
+    <p class="sub">Tú decides qué se construye y lo revisas. El agente planifica, escribe el código y abre la PR. Entre medias, unos controles automáticos evitan que haga trampas.</p>
+    <div class="grid">
+      <div class="card">
+        <div class="problem">✗ Los agentes dicen «hecho» cuando no lo está.</div>
+        <h3>Un control cada vez que para</h3>
+        <p>Leash ejecuta todas tus comprobaciones cada vez que el agente intenta parar. Si algo falla, el agente recibe el error y sigue trabajando.</p>
+        <a class="more" href="docs.html#stop-gate">Cómo funciona el Stop gate →</a>
+      </div>
+      <div class="card">
+        <div class="problem">✗ Los chats largos pierden el hilo.</div>
+        <h3>Una issue, una sesión, una PR</h3>
+        <p>La issue dice qué hacer, git registra el cambio y la PR explica el porqué. Sin archivos de planes ni memoria entre sesiones.</p>
+        <a class="more" href="#workflow">Ver el flujo de trabajo →</a>
+      </div>
+      <div class="card">
+        <div class="problem">✗ Los prompts se ignoran.</div>
+        <h3>Los controles, no</h3>
+        <p>Todo lo que pueda comprobar una máquina va en un hook, un linter o la CI, no en un muro de instrucciones. Los comandos peligrosos siguen bloqueados.</p>
+        <a class="more" href="docs.html#rules">Las reglas →</a>
+      </div>
+      <div class="card">
+        <div class="problem">✗ La revisión es el cuello de botella.</div>
+        <h3>Revisión según el riesgo</h3>
+        <p>Cada plan incluye un nivel de riesgo que decide cuánta revisión necesita. Un subagente revisor con el contexto limpio te da una segunda opinión.</p>
+        <a class="more" href="docs.html#review">Niveles de riesgo →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="workflow">
+  <div class="wrap">
+    <div class="kicker">Cómo se trabaja con él</div>
+    <h2>De la issue al merge de la PR.</h2>
+    <p class="sub">Empieza cada issue en su propio worktree para poder llevar varias en paralelo. Con Claude Code: <code>claude --worktree 42-login-oauth</code> y, después, <em>«trabaja en la #42»</em>.</p>
+    <div class="flow">
+      <div class="step"><div class="who you">tú</div><h3>Issue</h3><p>Qué, por qué y criterios de aceptación.</p></div>
+      <div class="step"><div class="who bot">agente</div><h3>Plan</h3><p>Con un nivel de riesgo. Divide el trabajo si es demasiado grande.</p></div>
+      <div class="step"><div class="who bot">agente</div><h3>Desarrollo</h3><p>Trabaja solo, bajo el control del Stop gate.</p></div>
+      <div class="step"><div class="who you">tú + revisor</div><h3>Revisión</h3><p>Tan a fondo como exija el riesgo. Lee primero los tests.</p></div>
+      <div class="step"><div class="who bot">agente</div><h3>PR</h3><p>La skill <code>pr</code> comprueba la Definition of Done y la abre.</p></div>
+      <div class="step"><div class="who you">tú</div><h3>Merge</h3><p>El merge siempre lo hace una persona.</p></div>
+    </div>
+    <div class="legend"><span class="l-you">tú decides</span><span class="l-agent">el agente trabaja</span></div>
+  </div>
+</section>
+
+<section id="docs">
+  <div class="wrap split">
+    <div>
+      <div class="kicker">La documentación como fuente de verdad</div>
+      <h2>El agente lee antes de planificar.</h2>
+      <p class="sub" style="margin-bottom:32px">No hay memoria entre sesiones, así que lo que el proyecto sabe vive en <code>docs/</code>. Cada sesión empieza ahí y cada PR lo deja actualizado.</p>
+      <ul class="points">
+        <li><span class="n">→</span><span><b>Leer antes de planificar.</b> El agente consulta las specs y las decisiones que aplican antes de proponer nada.</span></li>
+        <li><span class="n">?</span><span><b>Parar y preguntar.</b> Si un cambio contradice la documentación, o esta no lo contempla, el agente pregunta en lugar de suponer.</span></li>
+        <li><span class="n">✓</span><span><b>La documentación va con el código.</b> Si cambia el comportamiento, la spec cambia en la misma PR. Es parte de la Definition of Done.</span></li>
+        <li><span class="n">↻</span><span><b>Detectar los desajustes.</b> <code>docs-sync</code> compara la documentación con el código y señala lo que ya no coincide.</span></li>
+      </ul>
+    </div>
+    <div class="tree" aria-label="La documentación que prepara Leash">
+      <div class="node idx"><code>AGENTS.md</code><p>El índice. Menos de 100 líneas, con enlaces a todo lo demás.</p></div>
+      <div class="node"><code><span class="d">docs/</span>glossary.md</code><p>Términos del dominio, usados tal cual en el código, la documentación y las PR.</p></div>
+      <div class="node"><code><span class="d">docs/</span>architecture.md</code><p>Capas y dependencias permitidas. ¿Se incumple dos veces? Pasa a ser una regla de lint.</p></div>
+      <div class="node"><code><span class="d">docs/</span>specs/</code><p>Una spec por módulo: el qué y el porqué, reglas de negocio y casos límite.</p></div>
+      <div class="node"><code><span class="d">docs/</span>decisions/</code><p>ADR: contexto, decisión y alternativas descartadas. Se consultan antes de cualquier cambio estructural.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap">
+    <h2>Déjalo trabajar solo. Sin trampas.</h2>
+    <p class="sub">Unos diez minutos para instalarlo y adaptarlo a tu proyecto.</p>
+    <div class="btns">
+      <a class="btn pri" id="to-install" href="#">Instalar Leash</a>
+      <a class="btn sec" href="docs.html">Leer la documentación</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>Leash · Licencia MIT</span>
+    <span><a href="docs.html">Docs</a> · <a href="https://github.com/danitome24/leash">GitHub</a></span>
+  </div>
+</footer>
+
+<script>
+  const URL_ = "https://raw.githubusercontent.com/danitome24/leash/main/install.sh";
+  const order = ["claude", "codex", "copilot"];
+  const buttons = [...document.querySelectorAll(".agent")];
+  const cmdEl = document.getElementById("cmd");
+  const copyBtn = document.getElementById("copy");
+
+  const selected = () => order.filter(a => document.querySelector(`.agent[data-agent="${a}"]`).getAttribute("aria-pressed") === "true");
+  const cmdText = () => `curl -fsSL ${URL_} | bash -s -- --agent ${selected().join(",")}`;
+  function render() {
+    cmdEl.innerHTML = `<span class="p">$ </span>curl -fsSL ${URL_} \\\n<span class="p">  </span>| bash -s -- <span class="flag">--agent ${selected().join(",")}</span>`;
+  }
+  buttons.forEach(b => b.addEventListener("click", () => {
+    const on = b.getAttribute("aria-pressed") === "true";
+    if (on && selected().length === 1) return; // keep at least one
+    b.setAttribute("aria-pressed", String(!on));
+    render();
+  }));
+  copyBtn.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(cmdText()); copyBtn.textContent = "Copiado"; }
+    catch { copyBtn.textContent = "Selecciona ↑"; }
+    setTimeout(() => (copyBtn.textContent = "Copiar"), 1600);
+  });
+  render();
+
+  document.getElementById("to-install").addEventListener("click", e => {
+    e.preventDefault();
+    document.querySelector(".install").scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+</script>
+</body>
+</html>
