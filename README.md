@@ -47,8 +47,8 @@ Then make it yours (about 10 minutes):
    [can't edit this file](#changing-the-gate). Your formatter goes in `scripts/format.sh`.
    Examples for Node, Python and Go are already in both. **Until you do this, the check fails
    on purpose:** the Stop gate blocks the agent and CI is red, because nothing is being verified.
-2. **Describe your project.** Fill in `AGENTS.md`: what the project is, the repo map, the
-   commands. Already have one? Ask the agent to convert it to this format.
+2. **Describe your project.** Fill in `AGENTS.md`: what the project is, the commands and what
+   the agent can't see in the code. Already have one? Ask the agent to convert it to this format.
 3. **Sign in to the GitHub CLI** (`gh auth login`). The `pr` and `review` skills use it.
 4. **Codex only:** open Codex in the project, trust it, and approve the Leash hooks with
    `/hooks`. Codex ignores `.codex/` until you do.
@@ -236,6 +236,10 @@ as an extra step in the workflow, not in `scripts/check.sh`.
 
 - **`AGENTS.md` is an index, not an encyclopedia.** Keep it under 100 lines. Anything longer
   than 2-3 lines goes in `docs/` and gets linked.
+- **Only what the agent can't see in the code.** Exact commands, decisions and constraints. No
+  folder maps: they go stale, and the agent can list the files itself.
+- **Goals and reasons, not steps in capitals.** Say what you want and why, in plain sentences, so
+  the agent knows when a rule doesn't apply. Real procedures go in skills.
 - **Gates over instructions.** If a machine can check it, automate it.
 - **Correct the same thing twice? Automate it.** If you can't, add one line to "Lessons
   learned" in `AGENTS.md`.

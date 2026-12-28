@@ -40,6 +40,13 @@ assert_no_file "$d" .codex
 assert_no_file "$d" .github/hooks
 [ -x "$d/.leash/hooks/verify.sh" ] || fail "verify.sh is not executable"
 
+test_case "the instructions stay short and plain"
+[ "$(wc -l < "$root/template/AGENTS.md")" -lt 90 ] || fail "template/AGENTS.md has 90 lines or more"
+grep -qi "repo map" "$root/template/AGENTS.md" && fail "template/AGENTS.md has a repo map"
+shouting="$(grep -rnwE "NOT|DON'T|DO|DID|MUST|NEVER|ALWAYS|ONLY|SHOULD|BEFORE|AFTER|EXACTLY|IMPORTANT|INDEX" \
+  "$root/template/AGENTS.md" "$root/template/docs" "$root/.agents")"
+[ -z "$shouting" ] || fail "all-caps emphasis: $shouting"
+
 test_case "codex and copilot"
 d="$(new_repo multi)"
 install --agent codex,copilot --dir "$d" || fail "install failed"
