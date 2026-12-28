@@ -63,6 +63,7 @@
     <a href="#stop-gate">The Stop gate</a>
     <a href="#blocked">Blocked commands</a>
     <a href="#protect">Protect the default branch</a>
+    <a href="#where">Where the gates apply</a>
     <a href="#review">Review by risk</a>
     <a href="#skills">Skills</a>
     <a href="#installed">What gets installed</a>
@@ -172,6 +173,37 @@
         <li>Fix the test and push. <code>check</code> passes and stops blocking the merge. Close the PR and delete the branch.</li>
       </ol>
       <p>On private repositories, these rules need a paid GitHub plan. The README covers <a href="https://github.com/danitome24/leash#protect-the-default-branch">classic branch protection and existing <code>CODEOWNERS</code> files</a>.</p>
+    </section>
+
+    <section id="where">
+      <h2>Where the gates apply</h2>
+      <p>Not every gate holds in every place your agent runs. For <b>Claude Code</b>:</p>
+      <div class="gates">
+        <table>
+          <thead><tr><th></th><th>Local</th><th>Local with <code>/sandbox</code></th><th>Cloud session with one repository</th><th>Project thread, or cloud session with several repositories</th></tr></thead>
+          <tbody>
+            <tr><th>Deny rules</th><td>yes</td><td>yes, and sandboxed scripts can't get around the file rules</td><td>yes</td><td><b>no</b></td></tr>
+            <tr><th>Stop gate</th><td>yes</td><td>yes, it runs outside the sandbox</td><td>yes</td><td><b>no</b></td></tr>
+            <tr><th>CI</th><td>yes</td><td>yes</td><td>yes</td><td>yes</td></tr>
+            <tr><th>Branch protection</th><td>if you turned it on</td><td>if you turned it on</td><td>if you turned it on</td><td>if you turned it on</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>CI reports a broken change, but only branch protection stops the merge. <b>Without it, nothing stops a cloud thread from merging a broken change:</b> the thread has no Stop gate, no rule against merging, and can push to any branch. <a href="#protect">Protect your default branch</a> before you use them.</p>
+      <h3>Turn on the sandbox</h3>
+      <p>It limits, at the operating system level, where the agent's shell commands can write and what they can connect to.</p>
+      <ol>
+        <li>On Linux and WSL2, run <code>sudo apt-get install bubblewrap socat</code> and restart Claude Code. macOS needs nothing. Some Ubuntu versions also need an <a href="https://code.claude.com/docs/en/sandbox-troubleshooting#add-an-apparmor-profile-for-bubblewrap">AppArmor profile</a>.</li>
+        <li>Run <code>/sandbox</code> in Claude Code and pick a mode. If it only shows a <b>Dependencies</b> tab, something from step 1 is missing.</li>
+        <li>Use HTTPS for your git remote. The sandbox hides your SSH keys, so SSH remotes need extra setup. The first connection to <code>github.com</code> can ask for your approval.</li>
+        <li>Test it: ask Claude to run <code>touch ~/sandbox-probe</code> and don't approve a retry outside the sandbox. It must fail with <code>Read-only file system</code> (<code>Operation not permitted</code> on macOS).</li>
+      </ol>
+      <p>If the sandbox can't start, Claude Code warns you and runs commands without it. To make it refuse to start instead, set <code>"failIfUnavailable": true</code> under <code>"sandbox"</code> in <code>~/.claude/settings.json</code>. Hooks, including your check, run outside the sandbox with your full access.</p>
+      <h3>Cloud sessions and threads</h3>
+      <p>They work on a fresh clone, so only what you commit reaches them, and <code>scripts/check.sh</code> needs your dependencies installed in the cloud environment. A session loads <code>.claude/settings.json</code> only if it started with one repository and you added no others. Project threads and Claude Tag sessions never load it.</p>
+      <p><b>Don't put real secrets in a cloud environment's variables.</b> Every command the agent runs can read them, and so can anyone who uses that environment. Use test values, or a <a href="https://code.claude.com/docs/en/cloud-environments#add-network-secrets">network secret</a>, which stays outside the session's machine.</p>
+      <h3>Codex and Copilot</h3>
+      <p>CI and branch protection work the same with every agent. Hooks don't. Copilot's cloud agent runs them once <code>.github/hooks/</code> is on your default branch. Codex's docs don't say that Codex Cloud loads a repository's hooks or rules, so count only on CI and branch protection there. The README has <a href="https://github.com/danitome24/leash#where-the-gates-apply">the details and sources</a>.</p>
     </section>
 
     <section id="review">

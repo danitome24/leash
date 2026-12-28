@@ -143,6 +143,7 @@ assert_contains "$root" README.md "the check \`$job\`"
 assert_contains "$root" site/docs.html "the check <code>$job</code>"
 for file in README.md site/docs.html; do
   assert_contains "$root" "$file" "Test it: a PR with a broken test can't be merged"
+  assert_contains "$root" "$file" "Where the gates apply"
 done
 
 test_case "invalid options fail"
