@@ -88,7 +88,7 @@
       <h3>Make it yours (about 10 minutes)</h3>
       <ol>
         <li><b>Tell it how to verify your project.</b> Open <code>scripts/check.sh</code> in your editor and put your test, typecheck and lint commands in it. Do it yourself: the agent <a href="#blocked">can't edit this file</a>. Your formatter goes in <code>scripts/format.sh</code>. Examples for Node, Python and Go are already in both. <b>Until you do this, the check fails on purpose:</b> the <a href="#stop-gate">Stop gate</a> blocks the agent and CI is red, because nothing is being verified.</li>
-        <li><b>Describe your project.</b> Fill in <code>AGENTS.md</code>: what the project is, the repo map, the commands. Already have one? Ask the agent to convert it.</li>
+        <li><b>Describe your project.</b> Fill in <code>AGENTS.md</code>: what the project is, the commands and what the agent can't see in the code. Already have one? Ask the agent to convert it.</li>
         <li><b>Sign in to the GitHub CLI</b> with <code>gh auth login</code>. The <code>pr</code> and <code>review</code> skills use it.</li>
         <li><b>Codex only:</b> open Codex in the project, trust it, and approve the Leash hooks with <code>/hooks</code>. Codex ignores <code>.codex/</code> until you do.</li>
       </ol>
@@ -188,6 +188,8 @@
       <h2>The rules</h2>
       <ul class="rules" style="margin-top:20px">
         <li><b>AGENTS.md is an index, not an encyclopedia.</b><span>Under 100 lines. Anything longer than 2-3 lines goes in <code>docs/</code> and gets linked.</span></li>
+        <li><b>Only what the agent can't see in the code.</b><span>Exact commands, decisions and constraints. No folder maps: they go stale.</span></li>
+        <li><b>Goals and reasons, not steps in capitals.</b><span>Plain sentences that say why, so the agent knows when a rule doesn't apply.</span></li>
         <li><b>Gates over instructions.</b><span>If a machine can check it, automate it.</span></li>
         <li><b>Correct the same thing twice? Automate it.</b><span>If you can't, add one line to "Lessons learned" in <code>AGENTS.md</code>.</span></li>
         <li><b>One issue = one session = one PR.</b><span>No task files, no plan files, no agent memory between sessions.</span></li>
