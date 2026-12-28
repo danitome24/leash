@@ -48,7 +48,9 @@ Then make it yours (about 10 minutes):
    Examples for Node, Python and Go are already in both. **Until you do this, the check fails
    on purpose:** the Stop gate blocks the agent and CI is red, because nothing is being verified.
 2. **Describe your project.** Fill in `AGENTS.md`: what the project is, the repo map, the
-   commands. Already have one? Ask the agent to convert it to this format.
+   commands. Already have one? Ask the agent to convert it to this format. Then replace each
+   `TODO(verify)` in `.agents/skills/verify/SKILL.md` with how to install, start and try your
+   project. Until you do, the agent has to work it out or report "Not verified".
 3. **Sign in to the GitHub CLI** (`gh auth login`). The `pr` and `review` skills use it.
 4. **Codex only:** open Codex in the project, trust it, and approve the Leash hooks with
    `/hooks`. Codex ignores `.codex/` until you do.
@@ -90,10 +92,16 @@ Issue  →  Plan  →  Implement  →  Review  →  PR  →  You merge
 | Skill | What it does |
 |---|---|
 | `review` | A reviewer subagent with a clean context reviews the branch against its issue. You see its report, plus the agent's opinion on each finding. |
-| `pr` | Checks the Definition of Done, proposes the PR, then commits, pushes and opens it. Only runs when you ask for it. |
+| `verify` | Runs the project, exercises the change, tries something that should fail and shows the real output or a screenshot. You fill in how to run your project once. |
+| `pr` | Checks the Definition of Done, proposes the PR with the `verify` output in it, then commits, pushes and opens it. Only runs when you ask for it. |
 | `docs-sync` | Finds docs that no longer match the code. Run it weekly or before a release. |
 
 Call them as `/review` in Claude Code and Copilot, or `$review` in Codex.
+
+The `verify` skill is not the Stop gate, even though the gate's script is called
+`.leash/hooks/verify.sh`. The gate runs `scripts/check.sh` by itself every time the agent tries to
+stop, and proves the checks pass. The agent runs the skill once the change is ready, and it
+proves the change works when the project runs. The gate doesn't check that the skill was run.
 
 ### Review by risk
 

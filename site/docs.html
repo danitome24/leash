@@ -88,7 +88,7 @@
       <h3>Make it yours (about 10 minutes)</h3>
       <ol>
         <li><b>Tell it how to verify your project.</b> Open <code>scripts/check.sh</code> in your editor and put your test, typecheck and lint commands in it. Do it yourself: the agent <a href="#blocked">can't edit this file</a>. Your formatter goes in <code>scripts/format.sh</code>. Examples for Node, Python and Go are already in both. <b>Until you do this, the check fails on purpose:</b> the <a href="#stop-gate">Stop gate</a> blocks the agent and CI is red, because nothing is being verified.</li>
-        <li><b>Describe your project.</b> Fill in <code>AGENTS.md</code>: what the project is, the repo map, the commands. Already have one? Ask the agent to convert it.</li>
+        <li><b>Describe your project.</b> Fill in <code>AGENTS.md</code>: what the project is, the repo map, the commands. Already have one? Ask the agent to convert it. Then replace each <code>TODO(verify)</code> in <code>.agents/skills/verify/SKILL.md</code> with how to install, start and try your project. Until you do, the agent has to work it out or report "Not verified".</li>
         <li><b>Sign in to the GitHub CLI</b> with <code>gh auth login</code>. The <code>pr</code> and <code>review</code> skills use it.</li>
         <li><b>Codex only:</b> open Codex in the project, trust it, and approve the Leash hooks with <code>/hooks</code>. Codex ignores <code>.codex/</code> until you do.</li>
       </ol>
@@ -154,9 +154,11 @@
       <p>Call them as <code>/review</code> in Claude Code and Copilot, or <code>$review</code> in Codex.</p>
       <div class="defs">
         <div><b><code>review</code></b><span>A reviewer subagent with a clean context reviews the branch against its issue. You see its report, plus the agent's opinion on each finding.</span></div>
-        <div><b><code>pr</code></b><span>Checks the Definition of Done, proposes the PR, then commits, pushes and opens it. Only runs when you ask for it.</span></div>
+        <div><b><code>verify</code></b><span>Runs the project, exercises the change, tries something that should fail and shows the real output or a screenshot. You fill in how to run your project once.</span></div>
+        <div><b><code>pr</code></b><span>Checks the Definition of Done, proposes the PR with the <code>verify</code> output in it, then commits, pushes and opens it. Only runs when you ask for it.</span></div>
         <div><b><code>docs-sync</code></b><span>Finds docs that no longer match the code. Run it weekly or before a release.</span></div>
       </div>
+      <p>The <code>verify</code> skill is not the <a href="#stop-gate">Stop gate</a>, even though the gate's script is called <code>.leash/hooks/verify.sh</code>. The gate runs <code>scripts/check.sh</code> by itself every time the agent tries to stop, and proves the checks pass. The agent runs the skill once the change is ready, and it proves the change works when the project runs. The gate doesn't check that the skill was run.</p>
     </section>
 
     <section id="installed">

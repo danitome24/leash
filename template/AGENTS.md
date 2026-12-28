@@ -44,6 +44,7 @@ This file is an INDEX, not an encyclopedia. Target: < 100 lines.
 A task is NOT done until:
 - [ ] New or updated tests cover the change
 - [ ] `bash scripts/check.sh` passes (paste a summary of the output)
+- [ ] The `/verify` output is pasted, because passing tests don't prove the change works when it runs (if it didn't run, say why)
 - [ ] If behavior changes, the corresponding doc in docs/ is updated
 - [ ] Final summary: what was done, what was ruled out and why, what's left
 

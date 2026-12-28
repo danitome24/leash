@@ -29,7 +29,7 @@ install --agent claude --dir "$d" || fail "install failed: $(cat "$work/out.log"
 for f in AGENTS.md CLAUDE.md scripts/check.sh .github/workflows/check.yml \
          .agents/skills/pr/SKILL.md .agents/agents/reviewer.md .leash/hooks/verify.sh \
          .claude/settings.json .claude/agents/reviewer.md; do assert_file "$d" "$f"; done
-for s in pr review docs-sync; do assert_link "$d" ".claude/skills/$s"; done
+for s in pr review docs-sync verify; do assert_link "$d" ".claude/skills/$s"; done
 assert_contains "$d" .claude/agents/reviewer.md "tools: Read, Grep, Glob, Bash"
 assert_contains "$d" .claude/agents/reviewer.md "Review order:"
 assert_contains "$d" .gitignore "--- Leash ---"
@@ -48,6 +48,22 @@ assert_contains "$d" .github/agents/reviewer.agent.md "tools: \['read', 'search'
 assert_no_file "$d" CLAUDE.md
 assert_no_file "$d" .claude
 assert_output "trust the project"
+
+test_case "the verify skill is installed for every agent"
+for agent in claude codex copilot; do
+  d="$(new_repo "verify-skill-$agent")"
+  install --agent "$agent" --dir "$d" || fail "install failed"
+  assert_contains "$d" .agents/skills/verify/SKILL.md "^name: verify$"
+  assert_contains "$d" .agents/skills/verify/SKILL.md "^- Start: TODO(verify)"
+  assert_contains "$d" .agents/skills/pr/SKILL.md "report from the \`verify\` skill"
+  assert_contains "$d" AGENTS.md "^- \[ \] The \`/verify\` output"
+  assert_output "TODO(verify)"
+done
+d="$work/verify-skill-claude"
+assert_link "$d" .claude/skills/verify
+printf -- '---\nname: verify\n---\n- Start: make run\n' > "$d/.agents/skills/verify/SKILL.md"
+install --agent claude --dir "$d" || fail "second install failed"
+assert_contains "$d" .claude/skills/verify/SKILL.md "Start: make run"
 
 test_case "existing project: nothing is overwritten"
 d="$(new_repo existing)"
