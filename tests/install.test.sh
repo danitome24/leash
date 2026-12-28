@@ -84,6 +84,67 @@ install --agent claude --ci none --dir "$d" || fail "install failed"
 assert_no_file "$d" .gitlab-ci.yml
 assert_no_file "$d" .github/workflows
 
+test_case "CODEOWNERS and REVIEW.md: which --ci installs them"
+d="$(new_repo owners-github)"
+install --agent claude,codex,copilot --ci github --dir "$d" || fail "install failed"
+assert_file "$d" .github/CODEOWNERS
+assert_file "$d" REVIEW.md
+assert_no_file "$d" ci
+for path in /.github/ /.claude/ /.leash/ /scripts/check.sh /tests/acceptance/ package.json pyproject.toml go.mod; do
+  assert_contains "$d" .github/CODEOWNERS "^$path  *@<OWNER>\$"
+done
+# "<" can't be part of a GitHub name, so an unedited file can't point to anyone's account.
+grep -v '^#' "$d/.github/CODEOWNERS" | grep '@' | grep -qv '@<OWNER>$' && fail "CODEOWNERS names a real account"
+assert_output "Replace every @<OWNER> in .github/CODEOWNERS"
+assert_output "Protect your default branch"
+assert_output "^  4. Codex"
+assert_output "^  7. Protect"
+for ci in gitlab none; do
+  d="$(new_repo "owners-$ci")"
+  install --agent claude --ci "$ci" --dir "$d" || fail "install failed"
+  assert_file "$d" REVIEW.md
+  assert_no_file "$d" .github
+  assert_no_file "$d" CODEOWNERS
+  grep -q "OWNER\|default branch" "$work/out.log" && fail "--ci $ci talks about GitHub: $(cat "$work/out.log")"
+done
+
+test_case "CODEOWNERS and REVIEW.md: existing ones are kept, wherever GitHub reads them"
+for file in .github/CODEOWNERS CODEOWNERS docs/CODEOWNERS; do
+  d="$(new_repo "owners-in-$(dirname "$file")")"
+  mkdir -p "$d/$(dirname "$file")"
+  echo "* @acme/core" > "$d/$file"
+  echo "my rules" > "$d/REVIEW.md"
+  install --agent claude --ci github --dir "$d" || fail "install failed"
+  [ "$(cat "$d/$file")" = "* @acme/core" ] || fail "$file was changed"
+  [ "$(cat "$d/REVIEW.md")" = "my rules" ] || fail "REVIEW.md was changed"
+  [ "$(find "$d" -name CODEOWNERS | wc -l)" -eq 1 ] || fail "added a second CODEOWNERS next to $file"
+  assert_output "^  = $file\$"
+  assert_output "Your $file was left as is"
+done
+d="$(new_repo owners-filled)"
+install --agent claude --ci github --dir "$d" || fail "install failed"
+sed 's/^\([^#].*\)@<OWNER>/\1@acme\/core/' "$d/.github/CODEOWNERS" > "$work/owners" && cp "$work/owners" "$d/.github/CODEOWNERS"
+install --agent claude --ci github --dir "$d" || fail "second install failed"
+grep -q "CODEOWNERS with\|left as is" "$work/out.log" && fail "asks to fill in a CODEOWNERS that is already filled in"
+
+test_case "every generated reviewer reads REVIEW.md and limits nits"
+d="$work/owners-github"
+for file in .agents/agents/reviewer.md .claude/agents/reviewer.md .codex/agents/reviewer.toml .github/agents/reviewer.agent.md; do
+  assert_contains "$d" "$file" "If \`REVIEW.md\` exists, read it first"
+  assert_contains "$d" "$file" "At most five nits"
+done
+assert_contains "$d" REVIEW.md "At most five nits"
+
+test_case "the branch protection docs name the CI job"
+job="$(sed -n '/^jobs:/,$s/^  \([a-z_-]*\):$/\1/p' "$root/template/ci/github/check.yml")"
+[ "$job" = check ] || fail "the job in check.yml is not only 'check': $job"
+grep -q '^    name:' "$root/template/ci/github/check.yml" && fail "the job has a name, so its check is not called '$job'"
+assert_contains "$root" README.md "the check \`$job\`"
+assert_contains "$root" site/docs.html "the check <code>$job</code>"
+for file in README.md site/docs.html; do
+  assert_contains "$root" "$file" "Test it: a PR with a broken test can't be merged"
+done
+
 test_case "invalid options fail"
 d="$(new_repo invalid)"
 install --dir "$d" && fail "accepted a missing --agent"

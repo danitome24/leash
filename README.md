@@ -52,6 +52,10 @@ Then make it yours (about 10 minutes):
 3. **Sign in to the GitHub CLI** (`gh auth login`). The `pr` and `review` skills use it.
 4. **Codex only:** open Codex in the project, trust it, and approve the Leash hooks with
    `/hooks`. Codex ignores `.codex/` until you do.
+5. **Tell the reviewer what matters.** Write the worst failure in this repo in `REVIEW.md`.
+6. **GitHub only:** put real owners in `.github/CODEOWNERS` and
+   [protect your default branch](#protect-the-default-branch). Until you do, a PR with failing
+   checks can still be merged.
 
 **Requirements:** `bash`, `git`, `curl` and `gh`. Claude Code v2.1.83+ (for auto mode).
 
@@ -103,6 +107,9 @@ Call them as `/review` in Claude Code and Copilot, or `$review` in Codex.
 | Medium | business logic, internal APIs | `review`, then read the diff and the tests |
 | High | auth, payments, data, migrations, public APIs | `review` (ideally another model too), a full human review and a security pass |
 
+The reviewer reads `REVIEW.md`: the worst failure in this repo (always Important), what counts as
+evidence and what to skip. It lists at most five nits, so reviews don't turn into endless rounds.
+
 ## What gets installed
 
 | | Common | Claude Code | GitHub Copilot | Codex |
@@ -113,6 +120,7 @@ Call them as `/review` in Claude Code and Copilot, or `$review` in Codex.
 | Stop gate | `.leash/hooks/verify.sh` | `.claude/settings.json` | `.github/hooks/leash.json` | `.codex/hooks.json` |
 | [Blocked commands](#blocked-commands) | | `permissions.deny` in `.claude/settings.json` | `.leash/hooks/guard.sh` | `.codex/rules/leash.rules` and `.leash/hooks/guard.sh` |
 | Verification | `scripts/check.sh`, `scripts/format.sh`, CI | | | |
+| Review rules | `REVIEW.md`, and `.github/CODEOWNERS` with GitHub CI | | | |
 
 The reviewer files for each agent are generated from `.agents/agents/reviewer.md` when you
 install. If you change the source later, copy the change to them (or delete them and run the
@@ -146,8 +154,8 @@ These rules stop mistakes, not a determined bypass. What they can't block:
   project and approve it with `/hooks`, and Codex doesn't call it for every tool.
 - **GitHub Copilot:** `guard.sh` is the only layer. If it times out, Copilot runs the command.
 
-For a hard limit, use your agent's sandbox, and protect `main` on GitHub so that a PR needs a
-human approval.
+For a hard limit, use your agent's sandbox, and
+[protect your default branch](#protect-the-default-branch) on GitHub.
 
 ### Changing the gate
 
@@ -163,6 +171,53 @@ The same goes for `.leash/hooks/` and the agents' settings.
 **Keep it fast.** It runs every time the agent tries to stop, and the hook has a 10-minute
 timeout. Checks that take over about 2 minutes, such as end-to-end tests, belong in CI: add them
 as an extra step in the workflow, not in `scripts/check.sh`.
+
+### Protect the default branch
+
+Hooks and blocked commands only work where your agent loads them. CI plus branch rules is the gate
+that always holds, but only if GitHub requires it: **without these rules, a PR with failing checks
+can be merged.** Leash can't turn them on for you.
+
+First configure `scripts/check.sh` and open a PR, so that GitHub has seen the `check` job run.
+Then go to **Settings → Rules → Rulesets → New ruleset → New branch ruleset**, set the enforcement
+status to **Active**, choose the default branch as the target and turn on:
+
+- [ ] **Require a pull request before merging**, with at least one required approval and:
+  - [ ] **Dismiss stale pull request approvals when new commits are pushed**
+  - [ ] **Require review from Code Owners**
+  - [ ] **Require conversation resolution before merging**
+- [ ] **Require status checks to pass before merging**, with:
+  - [ ] the check `check` (the job in `.github/workflows/check.yml`; if you rename one, rename the
+    other), and **GitHub Actions** as its source instead of any source, so nothing else can report
+    it as passed
+  - [ ] **Require branches to be up to date before merging**
+- [ ] An empty **Bypass list**, so the rules apply to admins too
+
+**Working alone?** Set the required approvals to 0 and leave the Code Owners review off: nobody can
+approve their own PR, and the ones your agent opens with your account are yours. Keep the rest.
+
+**Code owners.** `.github/CODEOWNERS` asks the right people to review changes to the gate, the
+acceptance tests and the dependencies. Replace every `@<OWNER>` in it with users or teams that have
+write access; until you do, GitHub ignores those lines. It only blocks a merge with the Code Owners
+rule on. If you already had a `CODEOWNERS` (in the root, `.github/` or `docs/`), the installer
+leaves it alone, because GitHub reads only one: copy
+[Leash's paths](template/ci/github/CODEOWNERS) into it.
+
+**Test it: a PR with a broken test can't be merged.**
+
+1. Create a branch, break a test on purpose, push it and open a PR (not a draft).
+2. Wait for `check` to fail and run `gh pr checks --required`. It must list `check` as failed. If it
+   says there are no required checks, the rule isn't active or the name is wrong.
+3. Open the PR as an admin. Merging must be blocked because of `check`, with no option to bypass
+   the rules.
+4. Fix the test and push. `check` passes and stops blocking the merge. Close the PR and delete the
+   branch.
+
+If you still use classic branch protection rules, the names are the same, except that the last point
+is **Do not allow bypassing the above settings**. On private repositories, both kinds of rules
+need a paid GitHub plan. More in GitHub's docs on
+[rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets)
+and [code owners](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners).
 
 ## The rules
 
@@ -194,7 +249,7 @@ You don't need everything on day one:
 .agents/      skills and the reviewer source (installed as is)
 .leash/hooks/ verify.sh and guard.sh (installed as is)
 adapters/     per-agent config: claude/, copilot/, codex/
-template/     project files copied once: AGENTS.md, scripts/, docs/, ci/
+template/     project files copied once: AGENTS.md, REVIEW.md, scripts/, docs/, ci/
 install.sh    the installer
 site/         the landing page (deployed to GitHub Pages)
 tests/        bash tests/install.test.sh

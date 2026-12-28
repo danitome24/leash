@@ -62,6 +62,7 @@
     <a href="#working">Working on an issue</a>
     <a href="#stop-gate">The Stop gate</a>
     <a href="#blocked">Blocked commands</a>
+    <a href="#protect">Protect the default branch</a>
     <a href="#review">Review by risk</a>
     <a href="#skills">Skills</a>
     <a href="#installed">What gets installed</a>
@@ -91,6 +92,8 @@
         <li><b>Describe your project.</b> Fill in <code>AGENTS.md</code>: what the project is, the repo map, the commands. Already have one? Ask the agent to convert it.</li>
         <li><b>Sign in to the GitHub CLI</b> with <code>gh auth login</code>. The <code>pr</code> and <code>review</code> skills use it.</li>
         <li><b>Codex only:</b> open Codex in the project, trust it, and approve the Leash hooks with <code>/hooks</code>. Codex ignores <code>.codex/</code> until you do.</li>
+        <li><b>Tell the reviewer what matters.</b> Write the worst failure in this repo in <code>REVIEW.md</code>.</li>
+        <li><b>GitHub only:</b> put real owners in <code>.github/CODEOWNERS</code> and <a href="#protect">protect your default branch</a>. Until you do, a PR with failing checks can still be merged.</li>
       </ol>
       <p><b>Requirements:</b> <code>bash</code>, <code>git</code>, <code>curl</code> and <code>gh</code>. Claude Code v2.1.83+ (for auto mode). Leash doesn't update itself: once installed, every file is yours.</p>
     </section>
@@ -139,6 +142,38 @@
       <p><b>Keep it fast.</b> It runs every time the agent tries to stop. Checks that take over about 2 minutes, such as end-to-end tests, belong in CI.</p>
     </section>
 
+    <section id="protect">
+      <h2>Protect the default branch</h2>
+      <p>Hooks and blocked commands only work where your agent loads them. CI plus branch rules is the gate that always holds, but only if GitHub requires it: <b>without these rules, a PR with failing checks can be merged.</b> Leash can't turn them on for you.</p>
+      <p>First configure <code>scripts/check.sh</code> and open a PR, so that GitHub has seen the <code>check</code> job run. Then go to <b>Settings → Rules → Rulesets → New ruleset → New branch ruleset</b>, set the enforcement status to <b>Active</b>, choose the default branch as the target and turn on:</p>
+      <ul class="plain">
+        <li><b>Require a pull request before merging</b>, with at least one required approval and:
+          <ul class="plain">
+            <li><b>Dismiss stale pull request approvals when new commits are pushed</b></li>
+            <li><b>Require review from Code Owners</b></li>
+            <li><b>Require conversation resolution before merging</b></li>
+          </ul>
+        </li>
+        <li><b>Require status checks to pass before merging</b>, with:
+          <ul class="plain">
+            <li>the check <code>check</code> (the job in <code>.github/workflows/check.yml</code>), and <b>GitHub Actions</b> as its source instead of any source, so nothing else can report it as passed</li>
+            <li><b>Require branches to be up to date before merging</b></li>
+          </ul>
+        </li>
+        <li>An empty <b>Bypass list</b>, so the rules apply to admins too</li>
+      </ul>
+      <p><b>Working alone?</b> Set the required approvals to 0 and leave the Code Owners review off: nobody can approve their own PR, and the ones your agent opens with your account are yours. Keep the rest.</p>
+      <p><b>Code owners.</b> <code>.github/CODEOWNERS</code> asks the right people to review changes to the gate, the acceptance tests and the dependencies. Replace every <code>@&lt;OWNER&gt;</code> in it with users or teams that have write access; until you do, GitHub ignores those lines. It only blocks a merge with the Code Owners rule on.</p>
+      <h3>Test it: a PR with a broken test can't be merged</h3>
+      <ol>
+        <li>Create a branch, break a test on purpose, push it and open a PR (not a draft).</li>
+        <li>Wait for <code>check</code> to fail and run <code>gh pr checks --required</code>. It must list <code>check</code> as failed. If it says there are no required checks, the rule isn't active or the name is wrong.</li>
+        <li>Open the PR as an admin. Merging must be blocked because of <code>check</code>, with no option to bypass the rules.</li>
+        <li>Fix the test and push. <code>check</code> passes and stops blocking the merge. Close the PR and delete the branch.</li>
+      </ol>
+      <p>On private repositories, these rules need a paid GitHub plan. The README covers <a href="https://github.com/danitome24/leash#protect-the-default-branch">classic branch protection and existing <code>CODEOWNERS</code> files</a>.</p>
+    </section>
+
     <section id="review">
       <h2>Review by risk</h2>
       <p>The plan sets the risk level. The risk level sets the review.</p>
@@ -147,6 +182,7 @@
         <div class="risk-row"><span class="badge b-med">MEDIUM</span><span class="ex">Business logic, internal APIs</span><span class="rv"><code>review</code>, then read the diff and the tests</span></div>
         <div class="risk-row"><span class="badge b-high">HIGH</span><span class="ex">Auth, payments, data, migrations, public APIs</span><span class="rv"><code>review</code> (ideally another model too), a full human review and a security pass</span></div>
       </div>
+      <p>The reviewer reads <code>REVIEW.md</code>: the worst failure in this repo (always Important), what counts as evidence and what to skip. It lists at most five nits, so reviews don't turn into endless rounds.</p>
     </section>
 
     <section id="skills">
@@ -168,6 +204,7 @@
         <div><b>Stop gate</b><span><code>.leash/hooks/verify.sh</code></span></div>
         <div><b>Skills</b><span><code>.agents/skills/</code></span></div>
         <div><b>Reviewer</b><span><code>.agents/agents/reviewer.md</code></span></div>
+        <div><b>Review rules</b><span><code>REVIEW.md</code>, and <code>.github/CODEOWNERS</code> with GitHub CI</span></div>
       </div>
       <h3>Plus a thin adapter per agent</h3>
       <div class="per-agent">
