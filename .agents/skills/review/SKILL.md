@@ -12,7 +12,8 @@ user names another one), including commits and uncommitted changes.
    subagent with the instructions in `.agents/agents/reviewer.md`.
 3. Give it as context:
    - The issue it implements: the number the branch name starts with (`<n>-<slug>`).
-     Read it with `gh issue view <n>`. If the branch has no number, ask the user.
+     Read it with `gh issue view <n>`. If the branch has no number, ask the user
+     which issue it is (or none). Without an issue, pass what the user asked for, in their words.
    - The risk level from the plan.
    - Don't pass it your reasoning or justifications, because it has to judge the code on its own.
 

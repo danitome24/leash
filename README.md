@@ -194,8 +194,8 @@ as an extra step in the workflow, not in `scripts/check.sh`.
 - **Gates over instructions.** If a machine can check it, automate it.
 - **Correct the same thing twice? Automate it.** If you can't, add one line to "Lessons
   learned" in `AGENTS.md`.
-- **One issue = one session = one PR.** No task files or plan files, and no agent memory
-  between sessions.
+- **One task = one session = one PR.** A task is an issue or a prompt. No task files or
+  plan files, and no agent memory between sessions.
 - **The reviewer is not the author.** It reviews with a clean context, and for critical code
   with a different tool or model.
 - **Add pieces only for real pain.** No extra hooks or docs "just in case".
