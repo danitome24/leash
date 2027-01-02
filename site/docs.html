@@ -161,7 +161,7 @@
       <div class="defs">
         <div><b><code>review</code></b><span>A reviewer subagent with a clean context reviews the branch against its issue. You see its report, plus the agent's opinion on each finding.</span></div>
         <div><b><code>pr</code></b><span>Checks the Definition of Done, proposes the PR, then commits, pushes and opens it. Only runs when you ask for it.</span></div>
-        <div><b><code>docs-sync</code></b><span>Finds docs that no longer match the code. Run it weekly or before a release.</span></div>
+        <div><b><code>docs-sync</code></b><span>Finds docs that no longer match the code. Run it weekly or before a release, and <a href="#model-change">when the model or Claude Code changes</a>.</span></div>
       </div>
     </section>
 
@@ -214,6 +214,14 @@
         <div class="rung"><span><b><code>review</code></b> <span>once review becomes your bottleneck.</span></span></div>
         <div class="rung"><span><b><code>docs-sync</code></b> <span>once <code>docs/</code> starts growing.</span></span></div>
       </div>
+      <h3 id="model-change" style="scroll-margin-top:88px">When the model or Claude Code changes</h3>
+      <p>Old instructions become noise and old approvals keep skipping checks, so ask the agent to run <code>docs-sync</code> and say what changed. In Claude Code:</p>
+      <ul class="plain">
+        <li>You type <code>/doctor prompt-audit</code> (v2.1.283+), which reviews <code>AGENTS.md</code>, <code>CLAUDE.md</code> and the skills.</li>
+        <li>The agent lists stale allow rules in <code>.claude/settings.local.json</code>, and you remove them in <code>/permissions</code>.</li>
+        <li>The agent runs <code>claude auto-mode critique</code>, which reviews your custom <code>autoMode</code> rules, if you have any.</li>
+      </ul>
+      <p>In Codex and Copilot, the agent reviews the instructions itself and lists the approvals you saved.</p>
     </section>
   </main>
 </div>
