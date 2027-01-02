@@ -46,6 +46,7 @@ This file is an index, not an encyclopedia. Target: < 100 lines.
 A task is done when all of this is true:
 - [ ] New or updated tests cover the change
 - [ ] `bash scripts/check.sh` passes (paste a summary of the output)
+- [ ] The `/verify` output is pasted, because passing tests don't prove the task does what the issue asks (if it didn't run, say why)
 - [ ] If behavior changes, the corresponding doc in docs/ is updated
 - [ ] Final summary: what was done, what was ruled out and why, what's left
 
