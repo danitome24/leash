@@ -33,9 +33,9 @@
       "Bash(gh pr merge *)",
       "Bash(gh api *merge*)",
       "Read(/.env)",
-      "Read(/.env.*)",
       "Read(.env)",
-      "Read(.env.*)"
+      "Read(.env.*)",
+      "Read(!.env.example)"
     ]
   },
   "hooks": {

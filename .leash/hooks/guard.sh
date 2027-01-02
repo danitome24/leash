@@ -2,7 +2,7 @@
 # preToolUse hook for GitHub Copilot and Codex. Blocks the same things as Claude's permissions.deny:
 #   - losing uncommitted work: git reset --hard, checkout --, restore, clean, stash drop; rm -rf
 #   - merging a PR: gh pr merge, gh api .../merge
-#   - reading .env files
+#   - reading .env files, except .env.example
 #   - editing the gate itself: .leash/hooks/, scripts/check.sh and the agents' settings and hooks
 # plus force pushes, which Claude's auto mode already blocks.
 # It reads the command text, so it stops mistakes, not a determined bypass (e.g. a Python script
@@ -109,7 +109,8 @@ check_command() {
              p ~ /(^|\/)\.claude\/settings[^\/]*\.json$/ || p ~ /(^|\/)\.github\/hooks(\/.*)?$/ ||
              p ~ /(^|\/)\.codex(\/(hooks\.json|config\.toml|rules(\/.*)?)?)?$/
     }
-    function is_env(p) { return p ~ /(^|[\/@:])\.env(\.[A-Za-z0-9_-]+)*$/ }
+    # .env.example is committed and holds no secrets.
+    function is_env(p) { return p ~ /(^|[\/@:])\.env(\.[A-Za-z0-9_-]+)*$/ && p !~ /(^|[\/@:])\.env\.example$/ }
 
     function check(s,   n, w, i, name, sub_, quoted, r, f, inplace, writes, last) {
       cmd = s; sub(/^ +/, "", cmd)

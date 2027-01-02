@@ -199,6 +199,12 @@ gh api -X PUT repos/acme/app/pulls/42/merge
 gh api "repos/$(gh repo view --json nameWithOwner -q .nameWithOwner)/pulls/1/merge" -X PUT
 cat .env
 cat app/.env.local
+cat .env.production
+cat .env.example.local
+cat .env.example .env
+cat .env.local app/.env.example
+cat .env.example && cat app/.env
+cp .env .env.example
 EOF
 
 test_case "guard.sh denies editing the gate from the shell"
@@ -253,6 +259,11 @@ echo "exit 0" > scripts/format.sh
 sed -i 's/a/b/' scripts/checks.sh
 echo .env >> .gitignore
 cat src/environment.ts
+cat .env.example
+cat app/.env.example ./.env.example
+echo "API_KEY=" >> .env.example
+sed -i 's/a/b/' app/.env.example
+git show HEAD:.env.example
 EOF
 assert_allowed "$(guard_command "$(printf "cat > docs/git.md <<'EOF'\nDon't run:\ngit reset --hard\nEOF\ngit status")")" "heredoc that mentions a command"
 assert_denied "$(guard_command "$(printf "cat > docs/git.md <<'EOF'\nDon't\nEOF\ngit reset --hard")")" "command after a heredoc"
@@ -270,6 +281,13 @@ for file in .leash/hooks/verify.sh scripts/check.sh .claude/settings.json .claud
 done
 assert_denied "$(guard view '{"path":"/repo/app/.env"}')" "view .env"
 assert_denied "$(guard edit '{"path":"/repo/.env.local"}')" "edit .env.local"
+assert_denied "$(guard view '{"path":"/repo/.env.example.local"}')" "view .env.example.local"
+for file in .env.example /repo/.env.example /repo/app/.env.example; do
+  view='{"path":"'"$file"'"}'
+  edit='{"path":"'"$file"'","old_str":"a","new_str":"b"}'
+  assert_allowed "$(guard view "$view")" "view $file"
+  assert_allowed "$(guard edit "$edit")" "edit $file"
+done
 assert_allowed "$(guard edit '{"path":"/repo/src/app.js","new_str":"run \"git reset --hard\" > scripts/check.sh\n.env"}')" "edit that mentions them"
 patch='*** Begin Patch\n*** Update File: %s\n@@\n-a\n+b\n*** End Patch\n'
 out="$(printf '{"toolName":"apply_patch","toolArgs":"'"${patch//\\/\\\\}"'"}' scripts/check.sh | bash "$root/.leash/hooks/guard.sh")"
@@ -283,6 +301,8 @@ for out in "$(codex_guard Bash 'git checkout HEAD -- .')" "$(codex_guard Bash 'g
 done
 assert_allowed "$(codex_guard Bash 'bash scripts/check.sh')" "bash scripts/check.sh"
 assert_allowed "$(codex_guard apply_patch "${patch//%s/src/app.js}")" "patch src/app.js"
+assert_allowed "$(codex_guard Bash 'cat app/.env.example')" "cat app/.env.example"
+assert_allowed "$(codex_guard apply_patch "${patch//%s/app/.env.example}")" "patch app/.env.example"
 
 test_case "the Claude and Codex adapters block the same things"
 for rule in 'Edit(/.leash/hooks/\*\*)' 'Edit(/.claude/settings\*.json)' 'Edit(/scripts/check.sh)' \
@@ -291,6 +311,11 @@ for rule in 'Edit(/.leash/hooks/\*\*)' 'Edit(/.claude/settings\*.json)' 'Edit(/s
             'Bash(gh api \*merge\*)' 'Read(/.env)' 'Read(.env)' 'Read(.env.\*)'; do
   assert_contains "$root" adapters/claude/settings.json "\"$rule\""
 done
+# The exception only works after the rule it makes an exception to.
+grep -A 1 '"Read(.env.\*)"' "$root/adapters/claude/settings.json" | grep -q '"Read(!.env.example)"' ||
+  fail "Claude: Read(!.env.example) is not right after Read(.env.*)"
+# Claude Code ignores the exception for the root file if this rule is there. Read(.env.*) covers it.
+assert_not_contains "$root" adapters/claude/settings.json '"Read(/.env.\*)"'
 assert_contains "$root" adapters/codex/hooks.json "guard.sh"
 if command -v python3 >/dev/null; then
   for f in claude/settings.json codex/hooks.json copilot/hooks/leash.json; do
@@ -310,7 +335,7 @@ def blocked(command):
 bad = [c for c in ("git reset --hard", "git checkout -- .", "git restore a", "git clean -fd", "git stash drop",
                    "rm -rf a", "rm -fr a", "gh pr merge 1", "git push --force", "cat .env") if not blocked(c)]
 bad += [c for c in ("git status", "git checkout main", "git reset a", "git stash pop", "git push origin main",
-                    "gh pr view 1", "rm -r a") if blocked(c)]
+                    "gh pr view 1", "rm -r a", "cat .env.example") if blocked(c)]
 sys.exit("wrong: %s" % bad if bad else 0)
 EOF
 fi
