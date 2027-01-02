@@ -1,0 +1,29 @@
+# Who has to review changes to the gate itself: the files that decide whether a change is good.
+#
+# TO DO: replace every @<OWNER> with real owners: a user (@name) or a team (@org/team) with
+# write access to this repository. Until you do, GitHub skips these lines and nobody owns
+# anything. Nobody can approve their own PR, so list at least two people or a team.
+#
+# This only asks for a review. To make it block the merge, turn on "Require review from Code
+# Owners" for your default branch: https://github.com/danitome24/leash#protect-the-default-branch
+#
+# If you add rules, the last one that matches a file wins.
+
+# CI, this file, hooks, agent settings and the check
+/.github/            @<OWNER>
+/.claude/            @<OWNER>
+/.codex/             @<OWNER>
+/.leash/             @<OWNER>
+/scripts/check.sh    @<OWNER>
+
+# Dependencies, in any folder. Keep your stack's and add what's missing.
+package.json         @<OWNER>
+package-lock.json    @<OWNER>
+pnpm-lock.yaml       @<OWNER>
+yarn.lock            @<OWNER>
+pyproject.toml       @<OWNER>
+requirements*.txt    @<OWNER>
+poetry.lock          @<OWNER>
+uv.lock              @<OWNER>
+go.mod               @<OWNER>
+go.sum               @<OWNER>

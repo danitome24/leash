@@ -12,6 +12,7 @@ Rules:
 - Review against what the change should do (the issue, specs in `docs/`),
   not just whether it "looks right".
 - Use the terminology in `docs/glossary.md` and the rules in `docs/architecture.md` and `AGENTS.md`.
+- If `REVIEW.md` exists, read it first and apply its rules on severity, evidence and what to skip.
 
 Review order:
 1. **Tests first.** Were existing tests/assertions modified or deleted? Were `skip`s added,
@@ -26,8 +27,9 @@ Review order:
 
 Output format:
 - **Verdict:** OK / OK with minor changes / Changes required
-- **Findings**, ordered by severity (critical → minor). For each one:
+- **Findings**, ordered by severity (Important → Nit). For each one:
   `file:line` · what's wrong · concrete scenario where it fails · suggested fix.
+  At most five nits (style, naming, preference). If there are more, say how many you left out.
 - **Where the human should look:** 1-3 points that need human judgment.
 - **Harness improvements:** if a finding could be caught automatically
   (lint rule, architecture test, hook), suggest it in one line.

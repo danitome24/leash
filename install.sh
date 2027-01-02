@@ -144,7 +144,19 @@ if [ -z "$ci" ]; then
   case "$remote" in *gitlab*) ci="gitlab" ;; *) ci="github" ;; esac
 fi
 case "$ci" in
-  github) put "$src/template/ci/github/check.yml" ".github/workflows/check.yml" ;;
+  github)
+    put "$src/template/ci/github/check.yml" ".github/workflows/check.yml"
+    # GitHub uses the first CODEOWNERS it finds, in this order: adding ours to .github/ would
+    # turn off one that lives in the root or in docs/.
+    owners=".github/CODEOWNERS"
+    for file in .github/CODEOWNERS CODEOWNERS docs/CODEOWNERS; do
+      if [ -e "$dest/$file" ] || [ -L "$dest/$file" ]; then owners="$file"; break; fi
+    done
+    if [ "$owners" = ".github/CODEOWNERS" ]; then
+      put "$src/template/ci/github/CODEOWNERS" "$owners"
+    else
+      skipped+=("$owners")
+    fi ;;
   gitlab) put "$src/template/ci/gitlab/.gitlab-ci.yml" ".gitlab-ci.yml" ;;
   none) ;;
   *) die "unknown --ci: $ci (github, gitlab, none)" ;;
@@ -224,4 +236,19 @@ echo "  3. Sign in to the GitHub CLI (gh auth login): the pr and review skills u
 if has_agent codex; then
   echo "  4. Codex ignores .codex/ until you trust the project: open codex in it, trust it, and"
   echo "     approve the Leash hooks with /hooks."
+fi
+step=3
+if has_agent codex; then step=4; fi
+next_step() { step=$((step + 1)); echo "  $step. $1"; }
+next_step "Write the worst failure in this repo in REVIEW.md: reviewers look for it first."
+if [ "$ci" = "github" ]; then
+  if grep -q '^[^#].*@<OWNER>' "$dest/$owners" 2>/dev/null; then
+    next_step "Replace every @<OWNER> in $owners with real users or teams. Until you do,"
+    echo "     GitHub ignores those lines."
+  elif ! grep -q '^/\.leash/' "$dest/$owners" 2>/dev/null; then
+    next_step "Your $owners was left as is. Add the paths that Leash protects to it:"
+    echo "     https://github.com/$REPO/blob/main/template/ci/github/CODEOWNERS"
+  fi
+  next_step "Protect your default branch, or a PR with failing checks can still be merged:"
+  echo "     https://github.com/$REPO#protect-the-default-branch"
 fi
