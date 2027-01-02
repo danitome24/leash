@@ -95,7 +95,7 @@
       <ol>
         <li><b>Tell it how to verify your project.</b> Open <code>scripts/check.sh</code> in your editor and put your test, typecheck and lint commands in it. Do it yourself: the agent <a href="#blocked">can't edit this file</a>. Your formatter goes in <code>scripts/format.sh</code>. Examples for Node, Python and Go are already in both. <b>Until you do this, the check fails on purpose:</b> the <a href="#stop-gate">Stop gate</a> blocks the agent and CI is red, because nothing is being verified.</li>
         <li><b>Describe your project.</b> Fill in <code>AGENTS.md</code>: what the project is, the commands and what the agent can't see in the code. Already have one? Ask the agent to convert it.</li>
-        <li><b>Sign in to the GitHub CLI</b> with <code>gh auth login</code>. The <code>pr</code> and <code>review</code> skills use it.</li>
+        <li><b>Sign in to the GitHub CLI</b> with <code>gh auth login</code>. The <code>issue</code>, <code>review</code> and <code>pr</code> skills use it.</li>
         <li><b>Codex only:</b> open Codex in the project, trust it, and approve the Leash hooks with <code>/hooks</code>. Codex ignores <code>.codex/</code> until you do.</li>
       </ol>
       <p><b>Requirements:</b> <code>bash</code>, <code>git</code>, <code>curl</code> and <code>gh</code>. Claude Code v2.1.283+ (it starts in <a href="https://github.com/danitome24/leash#auto-mode">auto mode</a>). Older versions work too. Leash doesn't update itself: once installed, every file is yours.</p>
@@ -106,7 +106,7 @@
       <ol>
         <li><b>Write an issue.</b> What, why and acceptance criteria.</li>
         <li><b>Start a session for it</b>, ideally in its own worktree so several issues can run in parallel. With Claude Code: <code>claude --worktree 42-login-oauth</code>. With other agents: <code>git worktree add ../myproject-42 -b 42-login-oauth</code> and start it there. Then: <em>"work on #42"</em>.</li>
-        <li><b>The agent plans.</b> It reads the issue and the docs and writes a short plan with a risk level before it edits. If the work is too big for one session, it proposes how to split the issue.</li>
+        <li><b>The agent plans</b>, with the <code>issue</code> skill. It reads the issue and the docs and writes a short plan with a risk level before it edits. If the work is too big for one session, it proposes how to split the issue.</li>
         <li><b>Let it run</b>, behind the <a href="#stop-gate">Stop gate</a>.</li>
         <li><b>Review by risk.</b> Read the tests first.</li>
         <li><b>Ship it with the <code>pr</code> skill.</b> It checks the Definition of Done, suggests a title and body, and opens the PR with <code>Closes #42</code>. A human always merges.</li>
@@ -159,10 +159,12 @@
       <h2>Skills</h2>
       <p>Call them as <code>/review</code> in Claude Code and Copilot, or <code>$review</code> in Codex.</p>
       <div class="defs">
+        <div><b><code>issue</code></b><span>Takes an issue from start to a change ready to review: branch, short plan with a risk level, implementation, docs and a summary of what wasn't checked. Then it suggests <code>review</code> and <code>pr</code>.</span></div>
         <div><b><code>review</code></b><span>A reviewer subagent with a clean context reviews the branch against its issue. You see its report, plus the agent's opinion on each finding.</span></div>
         <div><b><code>pr</code></b><span>Checks the Definition of Done, proposes the PR, then commits, pushes and opens it. Only runs when you ask for it.</span></div>
         <div><b><code>docs-sync</code></b><span>Finds docs that no longer match the code. Run it weekly or before a release.</span></div>
       </div>
+      <p><b>Add your own steps</b> to the <code>issue</code> skill in <code>docs/workflow.md</code>, for example checking the UI in a browser. The skill reads that file every time, so you don't need to edit the skill itself.</p>
     </section>
 
     <section id="installed">
@@ -208,7 +210,7 @@
       <h2>Adopt it gradually</h2>
       <p>You don't need everything on day one. Start with the core; add the rest when the pain shows up.</p>
       <div class="ladder" style="margin-top:20px">
-        <div class="rung core"><span><b><code>AGENTS.md</code>, <code>scripts/check.sh</code>, the Stop gate and CI.</b> <span>This is the core.</span></span></div>
+        <div class="rung core"><span><b><code>AGENTS.md</code>, the <code>issue</code> skill, <code>scripts/check.sh</code>, the Stop gate and CI.</b> <span>This is the core.</span></span></div>
         <div class="rung"><span><b>Formatter and blocked commands</b> <span>once fixing formatting or approving commands gets annoying.</span></span></div>
         <div class="rung"><span><b><code>pr</code></b> <span>once writing PR descriptions gets tedious.</span></span></div>
         <div class="rung"><span><b><code>review</code></b> <span>once review becomes your bottleneck.</span></span></div>

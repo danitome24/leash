@@ -220,7 +220,8 @@ echo "  1. Put your test, typecheck and lint commands in scripts/check.sh yourse
 echo "     can't edit it), and your formatter in scripts/format.sh. Until you do, the check"
 echo "     fails: the Stop gate blocks the agent and CI is red."
 echo "  2. Fill in AGENTS.md (or ask the agent to convert your existing one to this format)."
-echo "  3. Sign in to the GitHub CLI (gh auth login): the pr and review skills use it."
+echo "  3. Sign in to the GitHub CLI (gh auth login): the issue, review and pr"
+echo "     skills use it."
 if has_agent codex; then
   echo "  4. Codex ignores .codex/ until you trust the project: open codex in it, trust it, and"
   echo "     approve the Leash hooks with /hooks."

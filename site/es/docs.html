@@ -95,7 +95,7 @@
       <ol>
         <li><b>Dile cómo verificar tu proyecto.</b> Abre <code>scripts/check.sh</code> en tu editor y pon ahí tus comandos de tests, typecheck y lint. Hazlo tú: el agente <a href="#blocked">no puede editar este archivo</a>. El formateador va en <code>scripts/format.sh</code>. Ambos incluyen ya ejemplos para Node, Python y Go. <b>Hasta que lo hagas, la comprobación falla a propósito:</b> el <a href="#stop-gate">Stop gate</a> bloquea al agente y la CI sale en rojo, porque no se está verificando nada.</li>
         <li><b>Describe tu proyecto.</b> Rellena <code>AGENTS.md</code>: qué es el proyecto, los comandos y lo que el agente no puede ver en el código. ¿Ya tienes uno? Pídele al agente que lo convierta.</li>
-        <li><b>Inicia sesión en la CLI de GitHub</b> con <code>gh auth login</code>. La usan las skills <code>pr</code> y <code>review</code>.</li>
+        <li><b>Inicia sesión en la CLI de GitHub</b> con <code>gh auth login</code>. La usan las skills <code>issue</code>, <code>review</code> y <code>pr</code>.</li>
         <li><b>Solo en Codex:</b> abre Codex en el proyecto, márcalo como de confianza y aprueba los hooks de Leash con <code>/hooks</code>. Hasta entonces, Codex ignora <code>.codex/</code>.</li>
       </ol>
       <p><b>Requisitos:</b> <code>bash</code>, <code>git</code>, <code>curl</code> y <code>gh</code>. Claude Code v2.1.283+ (arranca en <a href="https://github.com/danitome24/leash#auto-mode">auto mode</a>). Las versiones anteriores también funcionan. Leash no se actualiza solo: una vez instalado, todos los archivos son tuyos.</p>
@@ -106,7 +106,7 @@
       <ol>
         <li><b>Escribe una issue.</b> Qué, por qué y criterios de aceptación.</li>
         <li><b>Abre una sesión para ella</b>, a ser posible en su propio worktree, para poder llevar varias issues en paralelo. Con Claude Code: <code>claude --worktree 42-login-oauth</code>. Con otros agentes: <code>git worktree add ../myproject-42 -b 42-login-oauth</code> y arráncalo ahí. Después: <em>«trabaja en la #42»</em>.</li>
-        <li><b>El agente planifica.</b> Lee la issue y la documentación y escribe un plan breve con un nivel de riesgo antes de editar. Si el trabajo es demasiado grande para una sesión, propone cómo dividir la issue.</li>
+        <li><b>El agente planifica</b> con la skill <code>issue</code>. Lee la issue y la documentación y escribe un plan breve con un nivel de riesgo antes de editar. Si el trabajo es demasiado grande para una sesión, propone cómo dividir la issue.</li>
         <li><b>Déjalo trabajar</b>, bajo el control del <a href="#stop-gate">Stop gate</a>.</li>
         <li><b>Revisa según el riesgo.</b> Lee primero los tests.</li>
         <li><b>Entrégalo con la skill <code>pr</code>.</b> Comprueba la Definition of Done, sugiere un título y una descripción, y abre la PR con <code>Closes #42</code>. El merge siempre lo hace una persona.</li>
@@ -159,10 +159,12 @@
       <h2>Skills</h2>
       <p>Se invocan con <code>/review</code> en Claude Code y Copilot, o con <code>$review</code> en Codex.</p>
       <div class="defs">
+        <div><b><code>issue</code></b><span>Lleva una issue desde el principio hasta un cambio listo para revisar: rama, plan breve con un nivel de riesgo, implementación, documentación y un resumen de lo que no se ha comprobado. Después sugiere <code>review</code> y <code>pr</code>.</span></div>
         <div><b><code>review</code></b><span>Un subagente revisor con el contexto limpio revisa la rama comparándola con su issue. Ves su informe y la opinión del agente sobre cada hallazgo.</span></div>
         <div><b><code>pr</code></b><span>Comprueba la Definition of Done, propone la PR y después hace commit, hace push y la abre. Solo se ejecuta cuando se lo pides.</span></div>
         <div><b><code>docs-sync</code></b><span>Encuentra documentación que ya no coincide con el código. Ejecútala cada semana o antes de una release.</span></div>
       </div>
+      <p><b>Añade tus propios pasos</b> a la skill <code>issue</code> en <code>docs/workflow.md</code>, por ejemplo comprobar la interfaz en un navegador. La skill lee ese archivo cada vez, así que no hace falta editar la skill.</p>
     </section>
 
     <section id="installed">
@@ -208,7 +210,7 @@
       <h2>Adóptalo poco a poco</h2>
       <p>No lo necesitas todo desde el primer día. Empieza por el núcleo y añade el resto cuando lo eches en falta.</p>
       <div class="ladder" style="margin-top:20px">
-        <div class="rung core"><span><b><code>AGENTS.md</code>, <code>scripts/check.sh</code>, el Stop gate y la CI.</b> <span>Este es el núcleo.</span></span></div>
+        <div class="rung core"><span><b><code>AGENTS.md</code>, la skill <code>issue</code>, <code>scripts/check.sh</code>, el Stop gate y la CI.</b> <span>Este es el núcleo.</span></span></div>
         <div class="rung"><span><b>Formateador y comandos bloqueados</b> <span>cuando corregir el formato o aprobar comandos empiece a cansar.</span></span></div>
         <div class="rung"><span><b><code>pr</code></b> <span>cuando escribir las descripciones de las PR se haga pesado.</span></span></div>
         <div class="rung"><span><b><code>review</code></b> <span>cuando la revisión sea tu cuello de botella.</span></span></div>

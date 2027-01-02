@@ -26,21 +26,15 @@ This file is an index, not an encyclopedia. Target: < 100 lines.
 - `docs/specs/` — functional specifications per module.
 - `docs/decisions/` — design decisions (ADRs). Check before changing anything structural:
   the option you prefer may already have been ruled out.
+- `docs/workflow.md` — this project's own steps for working on an issue. The `issue` skill reads it.
 <!-- add each new doc here with one line on when to read it -->
 
 ## How we work
 - One GitHub issue = one session = one PR, so each change can be reviewed and reverted on its own.
-  The issue (`gh issue view <n>`) says what to build and when it's done.
+  To work on an issue, use the `issue` skill.
 - Branch names are `<n>-<short-slug>` (e.g. `42-login-oauth`), because the `review` and `pr`
   skills read the issue number from them.
-- Before you edit, explore the code and the relevant docs, then write a short plan with a risk
-  level (low / medium / high), because the risk decides how much review the change gets.
-- If the plan doesn't fit in one session, propose how to split the issue instead of starting:
-  long sessions lose context and big PRs are hard to review.
-- Verify as you go, so a failure points to the last thing you changed.
-- If a decision contradicts docs/ or isn't covered by them, stop and ask: the user may know
-  something the docs don't say.
-- Finish with the `pr` skill, which checks the Definition of Done.
+- If a decision contradicts docs/, stop and ask: the user may know something the docs don't say.
 
 ## Definition of Done
 A task is done when all of this is true:

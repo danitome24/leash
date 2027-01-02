@@ -49,7 +49,7 @@ Then make it yours (about 10 minutes):
    on purpose:** the Stop gate blocks the agent and CI is red, because nothing is being verified.
 2. **Describe your project.** Fill in `AGENTS.md`: what the project is, the commands and what
    the agent can't see in the code. Already have one? Ask the agent to convert it to this format.
-3. **Sign in to the GitHub CLI** (`gh auth login`). The `pr` and `review` skills use it.
+3. **Sign in to the GitHub CLI** (`gh auth login`). The `issue`, `review` and `pr` skills use it.
 4. **Codex only:** open Codex in the project, trust it, and approve the Leash hooks with
    `/hooks`. Codex ignores `.codex/` until you do.
 
@@ -74,9 +74,9 @@ Issue  →  Plan  →  Implement  →  Review  →  PR  →  You merge
    With other agents, create the worktree yourself with
    `git worktree add ../myproject-42 -b 42-login-oauth` and start it there. Then tell the
    agent: *"work on #42"*.
-3. **The agent plans.** It reads the issue and the docs and writes a short plan with a **risk
-   level** before it edits. If the work is too big for one session, it proposes how to split the
-   issue.
+3. **The agent plans**, with the `issue` skill. It reads the issue and the docs and writes a short
+   plan with a **risk level** before it edits. If the work is too big for one session, it proposes
+   how to split the issue.
 4. **Let it run.** When the agent tries to stop, the changed files get formatted and
    `scripts/check.sh` runs every check and lists the ones that failed. While any fails, the agent
    can't stop (after 3 failed attempts it stops and hands control back to you). Dangerous
@@ -108,11 +108,15 @@ Optionally, tell the classifier what you trust in your own `~/.claude/settings.j
 
 | Skill | What it does |
 |---|---|
+| `issue` | Takes an issue from start to a change ready to review: branch, short plan with a risk level, implementation, docs and a summary of what wasn't checked. Then it suggests `review` and `pr`. |
 | `review` | A reviewer subagent with a clean context reviews the branch against its issue. You see its report, plus the agent's opinion on each finding. |
 | `pr` | Checks the Definition of Done, proposes the PR, then commits, pushes and opens it. Only runs when you ask for it. |
 | `docs-sync` | Finds docs that no longer match the code. Run it weekly or before a release. |
 
 Call them as `/review` in Claude Code and Copilot, or `$review` in Codex.
+
+**Add your own steps** to the `issue` skill in `docs/workflow.md`, for example checking the UI in a
+browser. The skill reads that file every time, so you don't need to edit the skill itself.
 
 ### Review by risk
 
@@ -204,7 +208,7 @@ as an extra step in the workflow, not in `scripts/check.sh`.
 
 You don't need everything on day one:
 
-1. `AGENTS.md`, `scripts/check.sh`, the Stop gate and CI. This is the core.
+1. `AGENTS.md`, the `issue` skill, `scripts/check.sh`, the Stop gate and CI. This is the core.
 2. The formatter and the blocked commands, once fixing formatting or approving commands gets
    annoying.
 3. `pr`, once writing PR descriptions gets tedious.

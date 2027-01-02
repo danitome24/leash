@@ -82,6 +82,21 @@ install --agent claude,codex --dir "$d" || fail "second install failed"
 grep -q '^  + ' "$work/out.log" && fail "second run added files: $(grep '^  + ' "$work/out.log")"
 [ "$(grep -c -- '--- Leash ---' "$d/.gitignore")" = 1 ] || fail ".gitignore block appended twice"
 
+test_case "the issue skill is installed for every agent and takes project steps"
+for agent in claude codex copilot; do
+  d="$(new_repo "issue-skill-$agent")"
+  install --agent "$agent" --dir "$d" || fail "install failed"
+  assert_contains "$d" .agents/skills/issue/SKILL.md "^name: issue$"
+  assert_contains "$d" .agents/skills/issue/SKILL.md "docs/workflow.md"
+  assert_file "$d" docs/workflow.md
+  assert_contains "$d" AGENTS.md "use the \`issue\` skill"
+done
+d="$work/issue-skill-claude"
+assert_link "$d" .claude/skills/issue
+echo "- Check the UI in a browser" > "$d/docs/workflow.md"
+install --agent claude --dir "$d" || fail "second install failed"
+assert_contains "$d" docs/workflow.md "^- Check the UI in a browser$"
+
 test_case "ci: gitlab detected from the remote, none skips it"
 d="$(new_repo gitlab)"
 git -C "$d" remote add origin git@gitlab.com:acme/app.git
