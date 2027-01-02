@@ -146,7 +146,7 @@ Lost work or a merged PR can't.
 |---|---|---|---|
 | Losing uncommitted work: `git reset --hard`, `git checkout -- …`, `git restore`, `git clean`, `git stash drop`, `rm -rf` / `rm -fr` | yes | yes | yes |
 | Merging a PR: `gh pr merge`, `gh api …/merge` | yes | yes | yes |
-| Reading `.env` and `.env.*`, in any folder | yes | yes | from the shell and MCP tools |
+| Reading `.env` and `.env.*`, in any folder, except `.env.example` | yes | yes | from the shell and MCP tools |
 | Editing the gate: `.leash/hooks/`, `scripts/check.sh` and `.claude/settings*.json` | yes | yes, plus `.github/hooks/` and `.codex/` settings | yes, plus `.github/hooks/` and `.codex/` settings |
 | Force pushes | only in auto mode, unless you ask for one | yes | yes |
 
